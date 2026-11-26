@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Charge HFR de Redface 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an audit report of network traffic. Summary first, then one section per question, then the full catalogue. */
+:root {
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --muted: #586577;
+  --line: #d7dde5;
+  --accent: #1f5fa8;
+  --app: #d4661c;
+  --web: #2f8a68;
+  --plan: #6b5bd2;
+  --crit: #c0362c;
+  --warn: #a86a00;
+  --chip-code: #e6eef8; --chip-code-ink: #1f5fa8;
+  --chip-test: #e5f3ec; --chip-test-ink: #1f6e4f;
+  --chip-cap: #f4ece2; --chip-cap-ink: #8a4b12;
+  --chip-live: #efe9fb; --chip-live-ink: #5340b8;
+  --chip-est: #eeeff2; --chip-est-ink: #4b5563;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141b; --surface: #171e27; --ink: #e5eaf0; --muted: #9aa7b6; --line: #2a3542;
+    --accent: #6ea8ec; --app: #f08a3e; --web: #4fbf93; --plan: #9d90f0; --crit: #ef6b60; --warn: #e0a43a;
+    --chip-code: #1b2b40; --chip-code-ink: #9cc4f2;
+    --chip-test: #16302a; --chip-test-ink: #82d3b0;
+    --chip-cap: #35261a; --chip-cap-ink: #f0b27a;
+    --chip-live: #272240; --chip-live-ink: #b9adf5;
+    --chip-est: #262c35; --chip-est-ink: #b4bdc9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141b; --surface: #171e27; --ink: #e5eaf0; --muted: #9aa7b6; --line: #2a3542;
+  --accent: #6ea8ec; --app: #f08a3e; --web: #4fbf93; --plan: #9d90f0; --crit: #ef6b60; --warn: #e0a43a;
+  --chip-code: #1b2b40; --chip-code-ink: #9cc4f2;
+  --chip-test: #16302a; --chip-test-ink: #82d3b0;
+  --chip-cap: #35261a; --chip-cap-ink: #f0b27a;
+  --chip-live: #272240; --chip-live-ink: #b9adf5;
+  --chip-est: #262c35; --chip-est-ink: #b4bdc9;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; line-height: 1.05; }
+h2 { font-size: 23px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono, code { font-family: var(--font-mono); font-size: 0.9em; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 14px; }
+header .lede { font-size: 17px; color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.03em; padding: 2px 7px; border-radius: 4px; white-space: nowrap; vertical-align: middle; }
+.chip.code { background: var(--chip-code); color: var(--chip-code-ink); }
+.chip.test { background: var(--chip-test); color: var(--chip-test-ink); }
+.chip.cap { background: var(--chip-cap); color: var(--chip-cap-ink); }
+.chip.live { background: var(--chip-live); color: var(--chip-live-ink); }
+.chip.est { background: var(--chip-est); color: var(--chip-est-ink); }
+section { display: grid; gap: 16px; }
+.section-head { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.tile .big { font-family: var(--font-display); font-size: 34px; font-weight: 800; line-height: 1; color: var(--app); font-variant-numeric: tabular-nums; }
+.tile .big small { font-size: 16px; font-weight: 700; color: var(--muted); }
+.tile .label { font-size: 14px; }
+.tile .vs { font-size: 13px; color: var(--muted); }
+.tile .vs b { color: var(--web); font-weight: 600; }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--app); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+.verdict ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 128px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline time { font-family: var(--font-mono); font-size: 13px; color: var(--muted); padding-top: 1px; }
+.timeline .ev { min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.app { color: var(--app); font-weight: 600; }
+td.web { color: var(--web); font-weight: 600; }
+td.plan { color: var(--plan); font-weight: 600; }
+tr.sub td { color: var(--muted); font-size: 13px; }
+.fig { display: grid; gap: 8px; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig figcaption { font-size: 13px; color: var(--muted); max-width: 72ch; }
+.keyrow { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.note { font-size: 13px; color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filters button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.filters input { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 6px 10px; min-width: 0; flex: 1 1 200px; }
+#cat-table td:nth-child(2) { min-width: 220px; }
+#cat-table details summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+#cat-table details div { font-size: 13px; color: var(--muted); padding-top: 6px; display: grid; gap: 4px; max-width: 70ch; }
+.tag { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.auto { color: var(--warn); }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+@media (max-width: 560px) {
+  .timeline li { grid-template-columns: 1fr; gap: 2px; }
+  .tile .big { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Redface 2 · relevé du 27/11/2026 · dev 0.71.1 et bêta 0.70.0</div>
+  <h1>Charge HFR de Redface 2</h1>
+  <p class="lede">Ce que l'app Android envoie à forum.hardware.fr, geste par geste, comparé à ce qu'un navigateur demande pour la même information. Les chiffres viennent du code, de tests de comptage et de réponses HFR enregistrées. Il n'y a pas encore de mesure sur de vrais téléphones : les statistiques dans l'app sont en cours (<a href="https://github.com/ForumHFR/redface2/issues/1685">#1685</a>).</p>
+  <div class="legend">
+    <span>Origine de chaque chiffre :</span>
+    <span class="chip code">CODE</span> lu dans le code
+    <span class="chip test">TEST</span> compté par un test automatisé
+    <span class="chip cap">CAPTURE</span> réponse HFR enregistrée
+    <span class="chip live">MESURE</span> requête faite le 26-27/11
+    <span class="chip est">ESTIMATION</span> calcul à partir des précédents
+  </div>
+</header>
+
+<section aria-label="En bref">
+  <div class="tiles">
+    <div class="tile">
+      <div class="big num">40</div>
+      <div class="label">requêtes pour actualiser un type de drapeaux, avec 20 catégories</div>
+      <div class="vs">Navigateur : <b>1</b> page pour les non-lus, <b>21</b> pour les cyan lus compris</div>
+      <div><span class="chip test">TEST</span> <span class="chip cap">CAPTURE</span></div>
+    </div>
+    <div class="tile">
+      <div class="big num">120</div>
+      <div class="label">requêtes pour tirer sur l'onglet Super (cyan, rouges, favoris)</div>
+      <div class="vs">Navigateur : <b>3</b> pages pour les non-lus des trois types</div>
+      <div><span class="chip test">TEST</span></div>
+    </div>
+    <div class="tile">
+      <div class="big num">15<small> / 20</small></div>
+      <div class="label">requêtes en même temps (dev / bêta), chacune sur sa connexion TCP</div>
+      <div class="vs">HFR répond en HTTP/1.1 : une requête par connexion à la fois</div>
+      <div><span class="chip test">TEST</span> <span class="chip live">MESURE</span></div>
+    </div>
+    <div class="tile">
+      <div class="big num">~115<small> Ko</small></div>
+      <div class="label">sur le réseau par actualisation d'un type (1,3 Mo décodés), dont 90 % pour retrouver les épinglés</div>
+      <div class="vs">Navigateur, page des non-lus cyan : <b>~37 Ko</b> (239 Ko décodés)</div>
+      <div><span class="chip cap">CAPTURE</span> <span class="chip live">MESURE</span></div>
+    </div>
+    <div class="tile">
+      <div class="big num">637</div>
+      <div class="label">requêtes pour une session type, dont 94 % pour les drapeaux</div>
+      <div class="vs">Navigateur, même parcours : <b>46</b> (non-lus) à <b>346</b> (lus compris)</div>
+      <div><span class="chip code">CODE</span> <span class="chip est">ESTIMATION</span></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-constat">
+  <div class="section-head"><h2 id="h-constat">Le constat</h2></div>
+  <div class="verdict">
+    <ul>
+      <li><strong>Pour les drapeaux, l'app envoie beaucoup plus de requêtes qu'un navigateur.</strong> Le site affiche tous les drapeaux non lus d'un type en une page. L'API REST de HFR ne répond que catégorie par catégorie : l'app lit donc les 20 catégories, puis les relit pour trouver les sujets épinglés, que la lecture par catégorie ne renvoie pas.</li>
+      <li><strong>Le volume transféré n'est pas le problème.</strong> L'API est compressée et pèse à peu près autant qu'une page web. Ce qui coûte au serveur, c'est le nombre d'exécutions PHP et de connexions ouvertes en même temps.</li>
+      <li><strong>Les actualisations se déclenchent souvent toutes seules :</strong> au retour d'un sujet, au retour dans l'app après 15 s, au changement d'onglet. Une session type en déclenche une quinzaine.</li>
+      <li><strong>Rien ne s'arrête sur un refus.</strong> Pendant le blocage, chaque actualisation a continué d'envoyer 20 requêtes refusées, sans pause ni lecture de <code>Retry-After</code>.</li>
+      <li><strong>On ne connaît pas la part de l'app dans la charge de HFR.</strong> Ces chiffres valent pour un téléphone. L'administrateur a indiqué que les problèmes étaient revenus après la levée du blocage. Les statistiques intégrées à l'app mesureront le trafic réel des testeurs qui les activent.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="h-chrono">
+  <div class="section-head"><h2 id="h-chrono">Chronologie</h2></div>
+  <ol class="timeline">
+    <li><time>24/11</time><div class="ev">Incident sur HFR. L'administrateur l'attribue à une table de suivi des connexions du pare-feu (<code>nf_conntrack</code>) saturée, dont les seuils ont été relevés. Dans la soirée, la version dev 0.71.1 limite les lectures de drapeaux à 15 en parallèle (auparavant 20, une par catégorie).</div></li>
+    <li><time>25/11 ≤ 17:53</time><div class="ev">HFR répond 403 à toute requête dont le User-Agent commence par « redface », sur tout le site. L'app ne charge plus rien.</div></li>
+    <li><time>25/11 23:00 – 26/11 06:11</time><div class="ev">Le blocage est levé à une heure inconnue de cette plage. Vérifié depuis deux adresses le 26/11 à 07:02.</div></li>
+    <li><time>26/11 19:45</time><div class="ev">L'administrateur explique avoir vu beaucoup de requêtes venant de l'app, qui lui semblaient violentes, et avoir bloqué son User-Agent pour voir si cela aidait. Il l'a retiré la nuit suivante et signale de nouveaux problèmes le 26/11. Aucun chiffre n'est donné (<a href="https://forum.hardware.fr/forum2.php?config=hfr.inc&amp;cat=13&amp;post=26369&amp;page=2989#t75618421">message</a>).</div></li>
+    <li><time>26-27/11</time><div class="ev">Relevé complet des requêtes de l'app, tests de comptage, plan de réduction de la charge (<a href="https://github.com/ForumHFR/redface2/issues/1684">#1684</a>), User-Agent par version (<a href="https://github.com/ForumHFR/redface2/issues/1683">#1683</a>), statistiques dans l'app (<a href="https://github.com/ForumHFR/redface2/issues/1685">#1685</a>).</div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-anat">
+  <div class="section-head">
+    <h2 id="h-anat">Une actualisation des drapeaux, requête par requête</h2>
+    <p>Une actualisation des drapeaux cyan avec 20 catégories : 20 lectures de drapeaux par catégorie, puis 20 lectures de la liste des derniers sujets, utilisées seulement pour les épinglés. Chaque ligne du schéma est une connexion.</p>
+  </div>
+  <div class="two">
+    <figure class="fig panel" style="margin:0">
+      <h3>Aujourd'hui : 15 en parallèle (dev 0.71.1)</h3>
+      <svg id="wf-now" role="img" aria-label="Schéma : 40 requêtes réparties sur 15 connexions simultanées"></svg>
+      <figcaption>Bêta 0.70.0 : 20 en parallèle par phase, sans borne. Durées schématiques.</figcaption>
+    </figure>
+    <figure class="fig panel" style="margin:0">
+      <h3>Lot 1 prévu : 5 en parallèle</h3>
+      <svg id="wf-lot1" role="img" aria-label="Schéma : 40 requêtes réparties sur 5 connexions simultanées"></svg>
+      <figcaption>Même nombre de requêtes, étalées sur 5 connexions. Ce sont la fréquence des actualisations et le coupe-circuit du lot 1 qui en réduisent le nombre.</figcaption>
+    </figure>
+  </div>
+  <div class="keyrow">
+    <span class="key"><span class="sw" style="background:var(--app)"></span>lecture des drapeaux d'une catégorie</span>
+    <span class="key"><span class="sw" style="background:var(--warn)"></span>relecture de la catégorie pour les épinglés</span>
+  </div>
+  <div class="panel">
+    <h3>Où partent les octets d'une actualisation</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Requêtes</th><th class="n">Nombre</th><th class="n">Décodé</th><th class="n">Sur le réseau</th><th>Origine</th></tr></thead>
+      <tbody>
+        <tr><td>Drapeaux par catégorie</td><td class="n">20</td><td class="n">~100 Ko</td><td class="n">~16 Ko</td><td><span class="chip cap">CAPTURE</span></td></tr>
+        <tr><td>Derniers sujets par catégorie (50 par réponse), pour les épinglés</td><td class="n">20</td><td class="n">~1 220 Ko</td><td class="n">~100 Ko</td><td><span class="chip cap">CAPTURE</span> <span class="chip live">MESURE</span></td></tr>
+        <tr><td><strong>Total, un type</strong></td><td class="n"><strong>40</strong></td><td class="n"><strong>~1,3 Mo</strong></td><td class="n"><strong>~115 Ko</strong></td><td></td></tr>
+        <tr class="sub"><td>Même relecture avec 1 sujet par réponse (HFR renvoie quand même tous les épinglés)</td><td class="n">20</td><td class="n">~140 Ko</td><td class="n">~19 Ko</td><td><span class="chip live">MESURE</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Compression mesurée le 27/11 sur une réponse de la catégorie 13 : 62 Ko décodés, 5,6 Ko en gzip. Avec un seul sujet demandé, la réponse garde les 5 épinglés et pèse 6,8 Ko décodés, 0,9 Ko en gzip. Mesures faites sans compte : la version connectée reste à vérifier.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-trig">
+  <div class="section-head">
+    <h2 id="h-trig">Quand l'app actualise les drapeaux</h2>
+    <p>Comptés par deux tests automatisés sur le code actuel (<code>FlagRequestBudgetTest</code>, <code>FlagsRefreshTriggerBudgetTest</code>), avec 20 catégories.</p>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Situation</th><th class="n">Requêtes</th><th class="n">En parallèle</th><th>Origine</th></tr></thead>
+      <tbody>
+        <tr><td>Démarrage sur l'onglet cyan</td><td class="n app">41 à 81</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Première visite de l'onglet rouges, puis favoris</td><td class="n app">60 chacune</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Retour à la liste après un sujet (onglet cyan)</td><td class="n app">40</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Retour à la liste après un sujet (onglet Super)</td><td class="n">0</td><td class="n">–</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Retour dans l'app après 10 s / après 20 s</td><td class="n app">0 / 40</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Tirer pour actualiser un type</td><td class="n app">40</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Tirer pour actualiser l'onglet Super</td><td class="n app">120</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Deux tirages à 5 s d'écart</td><td class="n app">80</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Bloqué par HFR (403 Apache), à chaque actualisation</td><td class="n app">20</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>HTTP 429 avec <code>Retry-After: 120</code>, à chaque actualisation</td><td class="n app">20</td><td class="n">15</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Ancien réglage « sans borne » conservé (dev)</td><td class="n app">41</td><td class="n">20</td><td><span class="chip test">TEST</span></td></tr>
+        <tr><td>Bouton « Tester la connexion » (Diagnostics, dev seulement)</td><td class="n app">36</td><td class="n">20</td><td><span class="chip code">CODE</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-geste">
+  <div class="section-head">
+    <h2 id="h-geste">Geste par geste : l'app et le navigateur</h2>
+    <p>Requêtes PHP sur forum.hardware.fr pour obtenir la même information. Côté navigateur, les feuilles de style, scripts et images sont à part : ils sont servis sans PHP et mis en cache.</p>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Geste</th><th class="n">App (dev et bêta)</th><th class="n">Navigateur</th><th class="n">HTML navigateur</th><th>Remarque</th></tr></thead>
+      <tbody id="gestes"></tbody>
+    </table>
+  </div>
+  <p class="note">Navigateur : comptes de test, captures connectées de mai à novembre 2026 et 12 requêtes anonymes le 26/11 entre 23:43 et 23:54. App : lu dans le code de la dev 0.71.1 ; la bêta 0.70.0 envoie les mêmes requêtes, avec plus de parallélisme pour les drapeaux.</p>
+</section>
+
+<section aria-labelledby="h-session">
+  <div class="section-head">
+    <h2 id="h-session">Une session type</h2>
+    <p>Démarrage sur les drapeaux cyan, 10 sujets lus depuis la liste, une catégorie parcourue sur 3 pages, 2 sujets de 3 pages, un retour sur les drapeaux, un MP, 3 retours dans l'app plus de 15 s après.</p>
+  </div>
+  <figure class="fig panel" style="margin:0">
+    <svg id="session-chart" role="img" aria-label="Barres : requêtes PHP pour la session type selon le client"></svg>
+    <figcaption>App : arithmétique tirée du code <span class="chip code">CODE</span>. Navigateur : mêmes étapes avec les pages du site <span class="chip est">ESTIMATION</span>. Lot 1 : fourchette du plan pour une session proche, sujets lus en moins de 2 minutes ; 341 à 461 si la moitié des lectures dépassent 2 minutes <span class="chip est">ESTIMATION</span>.</figcaption>
+  </figure>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Étape</th><th class="n">App</th><th class="n">Navigateur, non-lus</th><th class="n">Navigateur, lus compris</th></tr></thead>
+      <tbody id="session-table"></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-lot1">
+  <div class="section-head">
+    <h2 id="h-lot1">Ce qui change</h2>
+    <p>Le lot 1 (<a href="https://github.com/ForumHFR/redface2/issues/1684">#1684</a>) est en cours d'écriture, après relecture par deux modèles. Les tests de comptage ci-dessus mesureront l'avant et l'après sur le même code.</p>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Situation</th><th class="n">Aujourd'hui</th><th class="n">Lot 1 (prévu)</th><th>Changement</th></tr></thead>
+      <tbody>
+        <tr><td>Retour d'un sujet</td><td class="n app">40</td><td class="n plan">2 à 3</td><td>Relire seulement la catégorie du sujet lu</td></tr>
+        <tr><td>Retour dans l'app</td><td class="n app">40 après 15 s</td><td class="n plan">40 après 2 min</td><td>Frein d'actualisation automatique de 2 minutes</td></tr>
+        <tr><td>Tirer sur l'onglet Super</td><td class="n app">120</td><td class="n plan">80</td><td>Une seule relecture des épinglés pour les trois types</td></tr>
+        <tr><td>Tirer deux fois de suite</td><td class="n app">80</td><td class="n plan">40</td><td>30 s minimum entre deux tirages</td></tr>
+        <tr><td>Requêtes en même temps</td><td class="n app">15 (bêta : 20)</td><td class="n plan">5</td><td>Plafond abaissé à 10, mode sans borne retiré</td></tr>
+        <tr><td>Bloqué par HFR (403 ou 429)</td><td class="n app">20 à chaque actualisation</td><td class="n plan">≤ 5 une fois, puis 0</td><td>Coupe-circuit : pause de 10 à 60 min, qui survit au redémarrage, <code>Retry-After</code> respecté</td></tr>
+        <tr><td>Octets de la relecture des épinglés</td><td class="n app">~100 Ko</td><td class="n plan">~19 Ko</td><td>Demander 1 sujet par catégorie au lieu de 50</td></tr>
+        <tr><td>Tester la connexion</td><td class="n app">36</td><td class="n plan">16</td><td>Vague de 20 retirée, test refusé pendant une pause</td></tr>
+        <tr><td>User-Agent</td><td class="n">« Redface2 » fixe</td><td class="n plan">par version</td><td><code>Redface2/&lt;version&gt; (Android; &lt;canal&gt;; +https://github.com/ForumHFR/redface2)</code></td></tr>
+        <tr><td><strong>Session type</strong></td><td class="n app"><strong>637</strong></td><td class="n plan"><strong>~140 à 260</strong></td><td>Estimation du plan, sujets lus en moins de 2 min (341 à 461 sinon)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Plus tard (lot 2) : ne relire que les catégories où un épinglé suivi est connu, frein conservé après un redémarrage, noms de sous-catégories mis en cache, coupe-circuit pour les pages HTML.</p>
+</section>
+
+<section aria-labelledby="h-cat">
+  <div class="section-head">
+    <h2 id="h-cat">Toutes les requêtes de l'app</h2>
+    <p>Chaque action qui envoie une requête, relevée dans le code de la dev 0.71.1 (<span class="chip code">CODE</span>), avec 20 catégories. « – » : dépend du contenu (nombre d'images, de citations…). <span class="auto">Auto</span> : partie sans geste de l'utilisateur.</p>
+  </div>
+  <div class="filters" id="cat-filters" role="group" aria-label="Filtrer par zone"></div>
+  <div class="filters"><input id="cat-search" type="search" placeholder="Chercher une action, un endpoint…" aria-label="Chercher dans le catalogue"></div>
+  <div class="panel scroll">
+    <table id="cat-table">
+      <thead><tr><th>Zone</th><th>Action</th><th class="n">Requêtes</th><th class="n">Bêta</th><th>Déclenchement</th><th>Endpoint</th></tr></thead>
+      <tbody><tr><td colspan="6" class="note">Chargement du catalogue…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="note" id="cat-count"></p>
+</section>
+
+<section aria-labelledby="h-method">
+  <div class="section-head"><h2 id="h-method">Méthode et limites</h2></div>
+  <div class="panel">
+    <ul style="margin:0;padding-left:20px;display:grid;gap:6px;max-width:76ch">
+      <li><strong>Code</strong> : dev 0.71.1 (<code>origin/dev 992332c</code>) et bêta 0.70.0 (<code>origin/main</code>), lus fichier par fichier. Toutes les requêtes passent par OkHttp ; l'app n'a ni WebView, ni tâche de fond, ni appel à un autre service que HFR et les hébergeurs d'images.</li>
+      <li><strong>Tests</strong> : 21 tests de comptage sur le vrai dépôt de drapeaux, client et limiteur, réseau simulé ; ils passent dans la suite complète (7 826 tests).</li>
+      <li><strong>Navigateur</strong> : une page web par information, en suivant les liens que HFR émet. Les drapeaux lus compris demandent une page par catégorie (comptes de test : 21 pour les cyan, 14 pour les rouges).</li>
+      <li><strong>Mesures en direct</strong> : 14 requêtes anonymes avec l'User-Agent par défaut de curl, espacées, le 26/11 de 23:43 à 23:54 et le 27/11 à 00:04. Aucune n'a été refusée.</li>
+      <li><strong>Limites</strong> : pas de données de terrain (nombre réel d'actualisations par jour et par utilisateur) ; le coût serveur d'une requête REST par rapport à une page HTML n'est pas mesurable de l'extérieur ; les images ne sont pas pesées ; la part de l'app dans la charge totale de HFR est inconnue.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div>Relevé préparé avec Claude Opus 5.5 à la demande de XaTriX, pour le projet <a href="https://github.com/ForumHFR/redface2">Redface 2</a> (GPL-3.0). Corrections bienvenues dans les issues du dépôt.</div>
+  <div>Mise à jour : 27/11/2026.</div>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var css = function (v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); };
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // Waterfall: 20 bucket requests then 20 sticky requests over `lanes` connections (schematic, unit durations).
+  function waterfall(id, lanes) {
+    var svg = document.getElementById(id);
+    var phases = [{ n: 20, color: 'var(--app)' }, { n: 20, color: 'var(--warn)' }];
+    var laneH = lanes > 8 ? 9 : 22, gap = 3, padL = 0, padT = 4, padB = 22;
+    var slots = [], t0 = 0, maxT = 0;
+    phases.forEach(function (p) {
+      var free = []; for (var i = 0; i < lanes; i++) free.push(t0);
+      for (var r = 0; r < p.n; r++) {
+        var l = 0; for (var j = 1; j < lanes; j++) if (free[j] < free[l]) l = j;
+        slots.push({ lane: l, start: free[l], color: p.color });
+        free[l] += 1;
+      }
+      t0 = Math.max.apply(null, free);
+      maxT = Math.max(maxT, t0);
+    });
+    var W = 480, unit = (W - padL) / 9, H = padT + lanes * (laneH + gap) + padB;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    slots.forEach(function (s) {
+      el('rect', { x: padL + s.start * unit + 1, y: padT + s.lane * (laneH + gap), width: unit - 3, height: laneH, rx: 2, fill: s.color }, svg);
+    });
+    var label = el('text', { x: padL, y: H - 6, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace' }, svg);
+    label.textContent = lanes + ' connexions · ' + maxT + ' tours de requêtes';
+  }
+  waterfall('wf-now', 15);
+  waterfall('wf-lot1', 5);
+
+  // Gestures table
+  var gestes = [
+    ['Actualiser les drapeaux d’un type', '40', '1 / 21', '239 Ko / 918 Ko', 'Navigateur : non-lus / cyan lus compris'],
+    ['Actualiser les trois types', '120', '3 / 36', '673 Ko / 1,8 Mo', 'Pull sur l’onglet Super'],
+    ['Ouvrir un sujet depuis les drapeaux', '1', '2', '204 Ko', 'Le lien du site répond d’abord par une redirection 301'],
+    ['Revenir à la liste des drapeaux', '40', '0 à 1', '0 à 239 Ko', 'Le navigateur peut réafficher la page sans la recharger'],
+    ['Lire une page de sujet', '2', '1', '204 Ko', 'L’app précharge la page suivante sans compte, puis la recharge avec le compte'],
+    ['Lire P pages d’un sujet', '2P − 1', 'P', '', ''],
+    ['Liste des forums', '1', '1', '64 Ko', ''],
+    ['Page d’une liste de sujets', '2', '1', '98 Ko', 'Préchargement de la page suivante, dont la réponse n’est pas gardée'],
+    ['Liste des MP', '1', '1', '54 Ko', ''],
+    ['Lire un MP', '1 + 1 à 2', '1', '40 Ko', 'L’app précharge les pages voisines, puis revalide à l’arrivée'],
+    ['Pastille « nouveau MP »', '1 par retour dans l’app', '0', '', 'Le site l’affiche dans chaque page'],
+    ['Répondre (réponse rapide)', '2 + rechargement', '2', '206 Ko', 'Formulaire préchargé, envoi, puis page rechargée'],
+    ['Citer Q messages', 'Q + envoi', '\u2013', '', 'Un formulaire par message cité, sans plafond ; coût navigateur non relevé'],
+    ['Recherche', '1', '1 à 3', '58 Ko', ''],
+    ['Profil d’un membre', '1', '1', '6 Ko', ''],
+    ['Retour dans l’app après 15 s, sur les drapeaux', '41', '0', '', 'Actualisation automatique plus pastille MP']
+  ];
+  var tb = document.getElementById('gestes');
+  gestes.forEach(function (g) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + g[0] + '</td><td class="n app">' + g[1] + '</td><td class="n web">' + g[2] + '</td><td class="n">' + g[3] + '</td><td class="note">' + g[4] + '</td>';
+    tb.appendChild(tr);
+  });
+
+  // Session
+  var steps = [
+    ['Démarrage sur les drapeaux cyan', 43, 1, 21],
+    ['10 sujets lus depuis la liste, retour compris', 411, 30, 230],
+    ['Une catégorie, 3 pages de liste', 7, 3, 3],
+    ['2 sujets de 3 pages', 10, 6, 6],
+    ['Retour sur l’onglet Drapeaux', 40, 1, 21],
+    ['Un MP', 3, 2, 2],
+    ['3 retours dans l’app après 15 s', 123, 3, 63]
+  ];
+  var st = document.getElementById('session-table'), tot = [0, 0, 0];
+  steps.forEach(function (s) {
+    tot[0] += s[1]; tot[1] += s[2]; tot[2] += s[3];
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + s[0] + '</td><td class="n app">' + s[1] + '</td><td class="n web">' + s[2] + '</td><td class="n web">' + s[3] + '</td>';
+    st.appendChild(tr);
+  });
+  var trT = document.createElement('tr');
+  trT.innerHTML = '<td><strong>Total</strong></td><td class="n app"><strong>' + tot[0] + '</strong></td><td class="n web"><strong>' + tot[1] + '</strong></td><td class="n web"><strong>' + tot[2] + '</strong></td>';
+  st.appendChild(trT);
+
+  (function sessionChart() {
+    var svg = document.getElementById('session-chart');
+    var bars = [
+      { label: 'App aujourd’hui', lo: tot[0], hi: tot[0], color: 'var(--app)' },
+      { label: 'App après le lot 1 (prévu)', lo: 141, hi: 261, color: 'var(--plan)' },
+      { label: 'Navigateur, lus compris', lo: tot[2], hi: tot[2], color: 'var(--web)' },
+      { label: 'Navigateur, non-lus', lo: tot[1], hi: tot[1], color: 'var(--web)' }
+    ];
+    var W = 720, labelW = 0, rowH = 44, top = 8, axisH = 26, max = 700;
+    var H = top + bars.length * rowH + axisH;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var x = function (v) { return labelW + (W - labelW - 60) * v / max; };
+    [0, 100, 200, 300, 400, 500, 600, 700].forEach(function (t) {
+      el('line', { x1: x(t), x2: x(t), y1: top, y2: H - axisH + 2, stroke: 'var(--line)', 'stroke-width': 1 }, svg);
+      var tx = el('text', { x: x(t), y: H - 8, fill: 'var(--muted)', 'font-size': 11, 'text-anchor': t === 0 ? 'start' : 'middle', 'font-family': 'IBM Plex Mono, monospace' }, svg);
+      tx.textContent = t;
+    });
+    bars.forEach(function (b, i) {
+      var y = top + i * rowH;
+      var lab = el('text', { x: 0, y: y + 13, fill: 'var(--ink)', 'font-size': 13, 'font-family': 'IBM Plex Sans, sans-serif' }, svg);
+      lab.textContent = b.label;
+      el('rect', { x: x(0), y: y + 19, width: Math.max(2, x(b.lo) - x(0)), height: 16, rx: 2, fill: b.color }, svg);
+      if (b.hi > b.lo) el('rect', { x: x(b.lo), y: y + 19, width: x(b.hi) - x(b.lo), height: 16, rx: 2, fill: b.color, 'fill-opacity': 0.35 }, svg);
+      var v = el('text', { x: x(b.hi) + 6, y: y + 32, fill: 'var(--ink)', 'font-size': 13, 'font-weight': 600, 'font-family': 'IBM Plex Mono, monospace' }, svg);
+      v.textContent = b.hi > b.lo ? b.lo + '–' + b.hi : String(b.hi);
+    });
+  })();
+
+  // Catalogue
+  var AREAS = { startup: 'Démarrage', background: 'Fond', flags: 'Drapeaux', topic: 'Sujet', images: 'Images', diagnostics: 'Diagnostics', mp: 'MP', dt: 'DT', posting: 'Écriture', forums: 'Forums', category: 'Catégorie', search: 'Recherche', profile: 'Profil', other: 'Autres' };
+  var rows = [], area = 'all', query = '';
+  var tbody = document.querySelector('#cat-table tbody');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var q = query.toLowerCase(), shown = 0, html = '';
+    rows.forEach(function (r) {
+      if (area !== 'all' && r.area !== area) return;
+      var hay = (r.action + ' ' + r.endpoint + ' ' + r.formula + ' ' + r.notes).toLowerCase();
+      if (q && hay.indexOf(q) < 0) return;
+      shown++;
+      var n = r.count_n20 == null ? '–' : r.count_n20;
+      var nb = r.count_beta == null ? '–' : r.count_beta;
+      var trig = r.trigger === 'auto' ? '<span class="auto">Auto</span>' : 'Geste';
+      var auth = r.auth === 'auth' ? 'avec compte' : (r.auth === 'anon' ? 'sans compte' : 'mixte');
+      var refs = (r.refs || []).map(esc).join(', ');
+      html += '<tr><td class="tag">' + esc(AREAS[r.area] || r.area) + '</td><td>' + esc(r.action) +
+        '<details><summary>Détail</summary><div><div><b>Formule</b> : ' + esc(r.formula) + '</div>' +
+        (r.concurrency ? '<div><b>Parallélisme</b> : ' + esc(r.concurrency) + '</div>' : '') +
+        (r.cache ? '<div><b>Cache</b> : ' + esc(r.cache) + '</div>' : '') +
+        (r.notes ? '<div>' + esc(r.notes) + '</div>' : '') +
+        (refs ? '<div class="mono">' + refs + '</div>' : '') + '</div></details></td>' +
+        '<td class="n app">' + esc(n) + '</td><td class="n">' + esc(nb) + '</td><td>' + trig + '<br><span class="tag">' + auth + '</span></td>' +
+        '<td class="mono" style="font-size:12px;word-break:break-all;min-width:160px">' + esc(r.host) + '<br>' + esc(r.endpoint) + '</td></tr>';
+    });
+    tbody.innerHTML = html || '<tr><td colspan="6" class="note">Aucune action ne correspond.</td></tr>';
+    document.getElementById('cat-count').textContent = shown + ' actions affichées sur ' + rows.length + '.';
+  }
+  function buildFilters() {
+    var box = document.getElementById('cat-filters');
+    var counts = {}; rows.forEach(function (r) { counts[r.area] = (counts[r.area] || 0) + 1; });
+    var list = [['all', 'Tout (' + rows.length + ')']];
+    Object.keys(AREAS).forEach(function (k) { if (counts[k]) list.push([k, AREAS[k] + ' (' + counts[k] + ')']); });
+    list.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = it[1]; b.setAttribute('aria-pressed', it[0] === area ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        area = it[0];
+        box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true'); render();
+      });
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('cat-search').addEventListener('input', function (e) { query = e.target.value; render(); });
+  fetch('catalogue.json').then(function (r) { return r.json(); }).then(function (data) {
+    rows = data; buildFilters(); render();
+  }).catch(function () {
+    tbody.innerHTML = '<tr><td colspan="6" class="note">Le catalogue n’a pas pu être chargé.</td></tr>';
+  });
+})();
+</script>
+
+</body>
+</html>
