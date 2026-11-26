@@ -183,7 +183,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="section-head"><h2 id="h-constat">Le constat</h2></div>
   <div class="verdict">
     <ul>
-      <li><strong>Pour les drapeaux, l'app envoie beaucoup plus de requêtes qu'un navigateur.</strong> Le site affiche tous les drapeaux non lus d'un type en une page. L'API REST de HFR ne répond que catégorie par catégorie : l'app lit donc les 20 catégories, puis les relit pour trouver les sujets épinglés, que la lecture par catégorie ne renvoie pas.</li>
+      <li><strong>Pour les drapeaux, l'app envoie beaucoup plus de requêtes qu'un navigateur.</strong> Le site affiche tous les drapeaux non lus d'un type en une page. L'API REST de HFR a bien une requête globale, mais elle ne renvoie ni les sujets épinglés ni les drapeaux lus sans favori : par défaut, l'app lit donc les 20 catégories une par une, puis les relit pour trouver les sujets épinglés, que la lecture par catégorie ne renvoie pas non plus.</li>
       <li><strong>Le volume transféré n'est pas le problème.</strong> L'API est compressée et pèse à peu près autant qu'une page web. Ce qui coûte au serveur, c'est le nombre d'exécutions PHP et de connexions ouvertes en même temps.</li>
       <li><strong>Les actualisations se déclenchent souvent toutes seules :</strong> au retour d'un sujet, au retour dans l'app après 15 s, au changement d'onglet. Une session type en déclenche une quinzaine.</li>
       <li><strong>Rien ne s'arrête sur un refus.</strong> Pendant le blocage, chaque actualisation a continué d'envoyer 20 requêtes refusées, sans pause ni lecture de <code>Retry-After</code>.</li>
@@ -195,7 +195,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <section aria-labelledby="h-chrono">
   <div class="section-head"><h2 id="h-chrono">Chronologie</h2></div>
   <ol class="timeline">
-    <li><time>24/11</time><div class="ev">Incident sur HFR. L'administrateur l'attribue à une table de suivi des connexions du pare-feu (<code>nf_conntrack</code>) saturée, dont les seuils ont été relevés. Dans la soirée, la version dev 0.71.1 limite les lectures de drapeaux à 15 en parallèle (auparavant 20, une par catégorie).</div></li>
+    <li><time>24/11</time><div class="ev">Incident sur HFR. L'administrateur l'attribue à une table de suivi des connexions du pare-feu (<code>nf_conntrack</code>) saturée, dont les seuils ont été relevés. Dans la soirée, la version dev 0.71.1 fait passer les lectures de drapeaux en parallèle de 5 à 15. La bêta 0.70.0, utilisée par la plupart des testeurs, n'a pas de borne : 20 à la fois, une par catégorie.</div></li>
     <li><time>25/11 ≤ 17:53</time><div class="ev">HFR répond 403 à toute requête dont le User-Agent commence par « redface », sur tout le site. L'app ne charge plus rien.</div></li>
     <li><time>25/11 23:00 – 26/11 06:11</time><div class="ev">Le blocage est levé à une heure inconnue de cette plage. Vérifié depuis deux adresses le 26/11 à 07:02.</div></li>
     <li><time>26/11 19:45</time><div class="ev">L'administrateur explique avoir vu beaucoup de requêtes venant de l'app, qui lui semblaient violentes, et avoir bloqué son User-Agent pour voir si cela aidait. Il l'a retiré la nuit suivante et signale de nouveaux problèmes le 26/11. Aucun chiffre n'est donné (<a href="https://forum.hardware.fr/forum2.php?config=hfr.inc&amp;cat=13&amp;post=26369&amp;page=2989#t75618421">message</a>).</div></li>
@@ -310,8 +310,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <tr><td>Tirer sur l'onglet Super</td><td class="n app">120</td><td class="n plan">80</td><td>Une seule relecture des épinglés pour les trois types</td></tr>
         <tr><td>Tirer deux fois de suite</td><td class="n app">80</td><td class="n plan">40</td><td>30 s minimum entre deux tirages</td></tr>
         <tr><td>Requêtes en même temps</td><td class="n app">15 (bêta : 20)</td><td class="n plan">5</td><td>Plafond abaissé à 10, mode sans borne retiré</td></tr>
-        <tr><td>Bloqué par HFR (403 ou 429)</td><td class="n app">20 à chaque actualisation</td><td class="n plan">≤ 5 une fois, puis 0</td><td>Coupe-circuit : pause de 10 à 60 min, qui survit au redémarrage, <code>Retry-After</code> respecté</td></tr>
-        <tr><td>Octets de la relecture des épinglés</td><td class="n app">~100 Ko</td><td class="n plan">~19 Ko</td><td>Demander 1 sujet par catégorie au lieu de 50</td></tr>
+        <tr><td>Bloqué par HFR (403 ou 429)</td><td class="n app">20 à chaque actualisation</td><td class="n plan">≤ 5 une fois, puis 0</td><td>Coupe-circuit : un 429, ou un second 403 du pare-feu, déclenche une pause de 10 à 60 min qui survit au redémarrage ; <code>Retry-After</code> respecté</td></tr>
+        <tr><td>Octets de la relecture des épinglés</td><td class="n app">~100 Ko</td><td class="n plan">~19 Ko</td><td>Demander 1 sujet par catégorie au lieu de 50 (vérifié sans compte, à confirmer avec compte)</td></tr>
         <tr><td>Tester la connexion</td><td class="n app">36</td><td class="n plan">16</td><td>Vague de 20 retirée, test refusé pendant une pause</td></tr>
         <tr><td>User-Agent</td><td class="n">« Redface2 » fixe</td><td class="n plan">par version</td><td><code>Redface2/&lt;version&gt; (Android; &lt;canal&gt;; +https://github.com/ForumHFR/redface2)</code></td></tr>
         <tr><td><strong>Session type</strong></td><td class="n app"><strong>637</strong></td><td class="n plan"><strong>~140 à 260</strong></td><td>Estimation du plan, sujets lus en moins de 2 min (341 à 461 sinon)</td></tr>
