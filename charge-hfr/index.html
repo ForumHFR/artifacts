@@ -235,7 +235,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <tr class="sub"><td>Même relecture avec 1 sujet par réponse (HFR renvoie quand même tous les épinglés)</td><td class="n">20</td><td class="n">~140 Ko</td><td class="n">~19 Ko</td><td><span class="chip live">MESURE</span></td></tr>
       </tbody>
     </table></div>
-    <p class="note">Compression mesurée le 27/11 sur une réponse de la catégorie 13 : 62 Ko décodés, 5,6 Ko en gzip. Avec un seul sujet demandé, la réponse garde les 5 épinglés et pèse 6,8 Ko décodés, 0,9 Ko en gzip. Mesures faites sans compte : la version connectée reste à vérifier.</p>
+    <p class="note">Compression mesurée le 27/11 sur une réponse de la catégorie 13 : 62 Ko décodés, 5,6 Ko en gzip. Avec un seul sujet demandé, la réponse garde les 5 épinglés et pèse 6,8 Ko décodés, 0,9 Ko en gzip. Mesures faites sans compte, puis vérifiées en session connectée le 27/11 : avec un seul sujet demandé, les 5 épinglés gardent les mêmes champs de drapeau qu'avec 50 (1,1 Ko contre 6,1 Ko en gzip).</p>
   </div>
 </section>
 
@@ -311,7 +311,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <tr><td>Tirer deux fois de suite</td><td class="n app">80</td><td class="n plan">40</td><td>30 s minimum entre deux tirages</td></tr>
         <tr><td>Requêtes en même temps</td><td class="n app">15 (bêta : 20)</td><td class="n plan">5</td><td>Plafond abaissé à 10, mode sans borne retiré</td></tr>
         <tr><td>Bloqué par HFR (403 ou 429)</td><td class="n app">20 à chaque actualisation</td><td class="n plan">≤ 5 une fois, puis 0</td><td>Coupe-circuit : un 429, ou un second 403 du pare-feu, déclenche une pause de 10 à 60 min qui survit au redémarrage ; <code>Retry-After</code> respecté</td></tr>
-        <tr><td>Octets de la relecture des épinglés</td><td class="n app">~100 Ko</td><td class="n plan">~19 Ko</td><td>Demander 1 sujet par catégorie au lieu de 50 (vérifié sans compte, à confirmer avec compte)</td></tr>
+        <tr><td>Octets de la relecture des épinglés</td><td class="n app">~100 Ko</td><td class="n plan">~19 Ko</td><td>Demander 1 sujet par catégorie au lieu de 50 (vérifié avec et sans compte)</td></tr>
         <tr><td>Tester la connexion</td><td class="n app">36</td><td class="n plan">16</td><td>Vague de 20 retirée, test refusé pendant une pause</td></tr>
         <tr><td>User-Agent</td><td class="n">« Redface2 » fixe</td><td class="n plan">par version</td><td><code>Redface2/&lt;version&gt; (Android; &lt;canal&gt;; +https://github.com/ForumHFR/redface2)</code></td></tr>
         <tr><td><strong>Session type</strong></td><td class="n app"><strong>637</strong></td><td class="n plan"><strong>~140 à 260</strong></td><td>Estimation du plan, sujets lus en moins de 2 min (341 à 461 sinon)</td></tr>
