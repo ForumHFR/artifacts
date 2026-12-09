@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF2 · chorégraphies du swipe horizontal (prototype)</title>
+<style>
+:root{--ui-bg:#e8e6e3;--ui-fg:#1d1b1a;--ui-card:#fff;--ui-line:#cdc8c4;--ui-mut:#5b5654;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ui-bg);color:var(--ui-fg)}
+.note{margin:0;padding:8px 14px;font-size:13px;line-height:1.35;background:#fff6e0;border-bottom:1px solid #e3d3a8}
+.wrap{display:flex;gap:20px;align-items:flex-start;justify-content:center;padding:16px}
+/* ---------- téléphone simulé (1 dp = 1 px CSS) ---------- */
+.phone{--pw:360px;--bg:#F0F0F0;--fg:#1B1B1B;--card:#fff;--muted:#5f5958;--line:#dcd7d5;--skel:#dedad8;--acc:#8E1D24;--glow:#653839;
+  width:calc(var(--pw) + 20px);height:780px;flex:none;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);
+  border:10px solid #1e1e1e;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.phone{--low:#DDD9D6}
+.phone.amoled{--low:#000;--bg:#000;--fg:#F0DEDC;--card:#0e0b0b;--muted:#a8918f;--line:#2a2222;--skel:#2a2121;--acc:#FFB3B1;--glow:#E3BDBB}
+.bar{flex:none;position:relative;z-index:7;background:var(--bg);border-bottom:1px solid var(--line)}
+.tt{display:flex;align-items:center;gap:10px;padding:0 12px;height:56px}
+.ttl{flex:1;font:600 15px/1.25 system-ui,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pg{flex:none;font-size:14px;color:var(--muted)} .pg b{color:var(--fg);font-size:17px}
+.fh{font:700 18px system-ui,sans-serif;padding:10px 16px 2px}
+.tabs{display:flex}
+.tabs button{flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:600 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.tabs button i{width:9px;height:9px;border-radius:50%;background:var(--tc)}
+.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--tc)}
+.surface{position:relative;flex:1;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--bg)}
+.pane{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--bg);will-change:transform,opacity}
+.pane.lift{box-shadow:0 8px 16px rgba(0,0,0,.30),0 0 8px rgba(0,0,0,.20)}
+.pband{margin:8px 8px 6px;padding:8px 12px;border-radius:10px;background:var(--pc);color:#fff;font:700 22px/1.15 system-ui,sans-serif}
+.pband small,.thead small{font-size:13px;font-weight:500;opacity:.9;margin-left:6px}
+.post{display:flex;gap:10px;margin:0 8px 6px;padding:10px 12px;border-radius:10px;background:var(--card)}
+.av{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700}
+.pb{flex:1;min-width:0}
+.ph{display:flex;justify-content:space-between;gap:8px;font-size:13.5px} .ph span{color:var(--muted);font-size:12px}
+.post p{margin:4px 0 0;font-size:14px;line-height:1.42}
+.row{display:flex;gap:10px;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);background:var(--card)}
+.row .m4{flex:none;width:5px;border-radius:0 3px 3px 0;background:var(--tc)}
+.row .rb{flex:1;min-width:0} .rt{font-size:14.5px;font-weight:600;line-height:1.3} .ra{font-size:12px;color:var(--muted);margin-top:3px}
+.pill{flex:none;align-self:center;min-width:32px;padding:2px 7px;border-radius:10px;background:var(--tc);color:#fff;font-size:12px;font-weight:700;text-align:center}
+.thead{margin:8px 8px 6px;padding:8px 12px;border-left:5px solid var(--tc);border-radius:6px;background:var(--card);font:700 18px system-ui,sans-serif}
+.gl{height:10px;border-radius:5px;background:var(--skel);margin:7px 0}
+.ring{width:36px;height:36px;margin:28px auto 12px;border-radius:50%;border:4px solid var(--skel);border-top-color:var(--acc);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{padding:56px 24px;text-align:center} .err .et{font-size:18px;font-weight:700;margin:0 0 8px} .err p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.err button{min-height:44px;min-width:110px;margin:4px;border-radius:22px;border:1px solid var(--acc);background:var(--card);color:var(--fg);font:600 14px system-ui,sans-serif;cursor:pointer}
+.glow{position:absolute;top:0;bottom:0;z-index:4;pointer-events:none;opacity:0}
+#glowL{left:0;background:linear-gradient(90deg,var(--glow),transparent)} #glowR{right:0;background:linear-gradient(270deg,var(--glow),transparent)}
+.mk{position:absolute;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;color:#fff;font-weight:700;white-space:nowrap;opacity:0;overflow:hidden}
+.mk.pill{top:50%;height:150px;margin-top:-75px;font-size:13px} .mk.strip{top:0;bottom:0;font-size:9px}
+.mk.R{right:0} .mk.L{left:0} .mk.pill.R{border-radius:14px 0 0 14px} .mk.pill.L{border-radius:0 14px 14px 0}
+.rl{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;padding:10px 18px;border-radius:22px;background:var(--card);border:2px solid var(--line);font-weight:700;pointer-events:none;display:none}
+.rl.on{border-color:var(--acc)}
+.band{position:absolute;top:0;bottom:0;width:24px;z-index:6;pointer-events:none;display:none;background:repeating-linear-gradient(45deg,rgba(128,128,128,.25) 0 4px,transparent 4px 8px)}
+.tr{position:absolute;top:0;bottom:0;width:0;z-index:6;pointer-events:none;display:none}
+#trF{border-left:2px solid #1E88E5} #trO{border-left:2px dashed #F57C00} #trI{border-left:2px dashed #43A047} #trC{border-left:2px solid #E53935}
+#trC::after{content:"F0";position:absolute;top:4px;left:3px;font:700 11px system-ui,sans-serif;color:#E53935}
+#trDot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:rgba(30,136,229,.35);border:2px solid #1E88E5;z-index:6;pointer-events:none;display:none}
+.surface.fb{background:var(--low)}
+.surface.fb .pane{box-shadow:0 0 0 1px var(--line)}
+.pane > *{opacity:var(--cop,1)}
+.fp{position:absolute;top:38%;z-index:5;display:none;padding:8px 14px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);font:700 14px system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.fp i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--tc)}
+.fp.on,.lg.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.lg{position:absolute;top:38%;width:56px;height:64px;margin-top:-32px;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:1.5px solid var(--line);font:700 12px/1.15 system-ui,sans-serif;text-align:center;pointer-events:none}
+.lg b{font-size:18px;line-height:1} .lg.R{right:0;border-radius:18px 0 0 18px;border-right:0} .lg.L{left:0;border-radius:0 18px 18px 0;border-left:0}
+.lg.wall{color:var(--muted)}
+#hair{position:absolute;left:0;right:0;top:0;height:2px;z-index:5;display:none;pointer-events:none;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:hair 1s linear infinite}
+@keyframes hair{from{background-position:-100% 0}to{background-position:200% 0}}
+/* ---------- contrôles ---------- */
+.ctl{width:390px;max-width:100%}
+fieldset{border:1px solid var(--ui-line);border-radius:10px;margin:0 0 12px;padding:6px 12px 10px;background:var(--ui-card)}
+legend{font-weight:700;padding:0 4px}
+.opt{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}
+.opt input{width:20px;height:20px;margin:0;flex:none}
+.desc{margin:-6px 0 6px 28px;font-size:12.5px;line-height:1.38;color:var(--ui-mut)}
+.inline{display:flex;flex-wrap:wrap;gap:4px 14px}
+select,.btn{min-height:44px;font-size:15px;border-radius:8px;border:1px solid #9c9591;background:#fff;color:var(--ui-fg);padding:0 12px}
+.btn{cursor:pointer} .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+:focus-visible{outline:3px solid #1565C0;outline-offset:2px}
+#stats{font-size:13px;line-height:1.45;margin:4px 0 0;min-height:3em}
+.small{font-size:12.5px;color:var(--ui-mut);margin:4px 0}
+#selftest:empty{display:none} #selftest{white-space:pre-wrap;font:12px monospace;padding:8px;background:#fff}
+@media (max-width:820px){
+  .wrap{flex-direction:column;align-items:stretch;padding:0;gap:0}
+  .phone{width:100%;height:min(72svh,700px);min-height:460px;border:0;border-radius:0;box-shadow:none}
+  .ctl{width:auto;padding:12px}
+}
+</style>
+</head>
+<body>
+<p class="note">Approximation dans le navigateur du rendu Compose : la chorégraphie est fidèle, pas la fluidité ni le ressenti exact du doigt sur Android.</p>
+<div id="selftest"></div>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="bar" id="bar"></div>
+    <div class="surface" id="surface">
+      <div class="glow" id="glowL"></div><div class="glow" id="glowR"></div>
+      <div class="mk" id="mk"></div><div class="rl" id="rl"></div>
+      <div class="fp" id="fp"></div><div class="lg" id="lg"></div><div id="hair"></div>
+      <div class="band" style="left:0"></div><div class="band" style="right:0"></div>
+      <div class="tr" id="trF"></div><div class="tr" id="trO"></div><div class="tr" id="trI"></div><div class="tr" id="trC"></div><div id="trDot"></div>
+    </div>
+  </div>
+  <div class="ctl">
+    <fieldset><legend>Écran</legend><div class="inline">
+      <label class="opt"><input type="radio" name="screen" value="topic" checked>Sujet (pages 1 à 40)</label>
+      <label class="opt"><input type="radio" name="screen" value="flags">Drapeaux (onglets en boucle)</label></div>
+    </fieldset>
+    <fieldset><legend>Variante</legend>
+      <label class="opt"><input type="radio" name="variant" value="cur" checked>Actuel (reconstitution)</label>
+      <p class="desc">Sujet : la page cesse de suivre le doigt vers 30 % de la largeur, part en 200 ms à vitesse imposée, la demande ne part qu'ensuite, puis la nouvelle surgit d'un bloc (fond vide si elle charge ; après 250 ms, squelette avec titre « Sujet / Chargement… »). Drapeaux : l'onglet repart vers le centre pendant 2 images (durée supposée, non mesurée), puis glissement de 280 ms.</p>
+      <label class="opt"><input type="radio" name="variant" value="A">Astra A · repère de bord</label>
+      <p class="desc">Le texte reste fixe, un repère « p. 13 » sort du bord. Au relâché, la page actuelle reste lisible jusqu'à ce que la cible soit prête, puis la cible glisse de 16 dp en 140 ms.</p>
+      <label class="opt"><input type="radio" name="variant" value="B">Astra B · axe X court</label>
+      <p class="desc">La liste se décale de 12 dp, le bord montre la destination. Au relâché, dès que la cible (ou son squelette) est prête, l'ancienne s'efface et la nouvelle arrive de 24 dp en 220 ms.</p>
+      <label class="opt"><input type="radio" name="variant" value="C">Astra C · volets jointifs</label>
+      <p class="desc">La liste suit le doigt, la voisine collée à elle (aperçu si en mémoire ou sur disque, squelette sinon). Au relâché, un seul ressort finit le geste à la vitesse du doigt.</p>
+      <label class="opt"><input type="radio" name="variant" value="D">Astra D · pager (Astra C appliqué aux pages)</label>
+      <p class="desc">Astra C appliqué aux pages du sujet, même moteur (choisir D ouvre le Sujet) : voisine visible sous le doigt, squelette si non chargée, mur de 16 dp aux bords.</p>
+      <label class="opt"><input type="radio" name="variant" value="FA">Fable A · Relais</label>
+      <p class="desc">La page suit le doigt 1:1 sur toute la course ; derrière, fond en retrait et pastille « Page 13 » (pleine au seuil). Au relâché, la demande part tout de suite et la nouvelle page entre collée à l'ancienne (8 dp d'écart), ressort amorti 1,0 / raideur 800 à la vitesse du doigt. Pas encore prête : feuille nue, cartes fantômes seulement après 250 ms, contenu par fondu de 120 ms.</p>
+      <label class="opt"><input type="radio" name="variant" value="FB">Fable B · Voisine sous le doigt</label>
+      <p class="desc">Comme A, mais la voisine est visible pendant le glissé si elle est locale : image de la page telle que quittée (en mémoire), haut de la page suivante (disque), onglet voisin en haut de liste. Sinon feuille nue et pastille. Aucune requête avant le relâché. Boucle des onglets : pastille « ↺ ».</p>
+      <label class="opt"><input type="radio" name="variant" value="FC">Fable C · Languette</label>
+      <p class="desc">La page ne bouge pas. Une languette sort du bord, 1:1 jusqu'à 56 dp, pleine au seuil. Au relâché, l'ancienne page reste lisible sous un filet de chargement, puis fondu croisé de 120 ms ; cartes fantômes après 250 ms si la cible tarde.</p>
+      <p class="small">Fable A, B, C : seuils inchangés (20 % ou 900 dp/s), mais un relâché à plus de 300 dp/s à contresens annule ; une seule vibration par page ; mur de 48 dp avec « Première / Dernière page » ; annulation au ressort 1,0 / 1400.</p>
+    </fieldset>
+    <fieldset><legend>Données</legend>
+      <label class="small" for="scen">Chargement d'une page ou d'un onglet pas encore visité</label>
+      <select id="scen">
+        <option value="mem">en mémoire (immédiat)</option><option value="disk">disque (30 ms)</option>
+        <option value="fast" selected>réseau rapide (150 ms)</option><option value="slow">réseau lent (800 ms)</option><option value="error">erreur</option>
+      </select>
+      <label class="opt"><input type="checkbox" id="force">Forcer aussi sur les pages déjà visitées</label>
+      <div class="row2"><button class="btn" id="clear" type="button">Vider la mémoire</button>
+        <span id="goto">Aller à <button class="btn" type="button" data-go="1">p. 1</button> <button class="btn" type="button" data-go="12">p. 12</button> <button class="btn" type="button" data-go="40">p. 40</button></span></div>
+      <p class="small">Repères : « disque » est le cas courant (page suivante préchargée, listes des Drapeaux déjà en cache) ; « mémoire » = page déjà vue dans la session ; « réseau » = rien de local (page précédente jamais lue, préchargement raté). Les variantes à voisine visible (Astra C/D, Fable B) ne montrent du contenu pendant le glissé qu'en mémoire ou sur disque.</p>
+      <p class="small">Erreur : échec après 500 ms ; « Réessayer » réussit en 150 ms. Un glissement exploratoire ne lance aucun chargement.</p>
+    </fieldset>
+    <fieldset><legend>Outils</legend><div class="inline">
+      <label class="opt"><input type="checkbox" id="slow">Ralenti ×4</label>
+      <label class="opt"><input type="checkbox" id="reduce">Mouvement réduit</label>
+      <label class="opt"><input type="checkbox" id="traces">Traces</label>
+      <label class="opt"><input type="checkbox" id="amoled">AMOLED</label>
+      <label class="opt"><input type="checkbox" id="w411">411 dp (ordinateur)</label></div>
+      <p class="small">Mouvement réduit agit sur Astra A à D (libellé fixe, bascule en 0 ms) ; Fable A et B basculent sur Fable C ; Fable C perd ressort et fondu (0 ms) ; l'actuel l'ignore, comme RF2 aujourd'hui. Traces : doigt en bleu, bord sortant orange, bord entrant vert, F0 = relâché validé, bandes hachurées = zones mortes de 24 dp.</p>
+    </fieldset>
+    <fieldset><legend>Geste rejoué</legend>
+      <div class="row2"><select id="gkind" aria-label="Type de geste">
+        <option value="long">lent et long (180 dp)</option><option value="fling">petit fling (48 dp, 1500 dp/s)</option><option value="cancel">annulation (48 dp lent)</option><option value="rev">au-delà du seuil puis retour vif à contresens</option></select></div>
+      <div class="row2"><button class="btn" id="gprev" type="button">&#x25C0;&#xFE0E; précédent</button><button class="btn" id="gnext" type="button">suivant &#x25B6;&#xFE0E;</button></div>
+      <p class="small">Suivant : le doigt rejoué glisse vers la gauche ; précédent : vers la droite.</p>
+    </fieldset>
+    <fieldset><legend>Dernier geste</legend><p id="stats">Aucun geste validé pour l'instant.</p></fieldset>
+  </div>
+</div>
+<script>
+'use strict';
+(() => {
+const $ = s => document.querySelector(s);
+const phone = $('#phone'), bar = $('#bar'), surface = $('#surface');
+// ---------------------------------------------------------------- constantes (faits.md §2, astra §3-4)
+const FLING = 900, SLOP = 8, DEAD = 24, PAGES = 40, GRACE = 250, TABLAG = 32, GAP = 8, WALL = 48, REVERSE = 300, K_COMMIT = 800, K_CANCEL = 1400, FADE = 120, TONGUE = 56, TITLE = '[TU] Vélos électriques : achat, entretien, balades';
+const TABS = [{n: 'Cyan', c: '#00BCD4'}, {n: 'Rouge', c: '#D32F2F'}, {n: 'Favoris', c: '#FFB300'}, {n: 'Super', c: '#8E24AA'}];
+// ---------------------------------------------------------------- géométrie partagée (PageSwipe.kt)
+const commitPx = w => Math.max(72, w * 0.2);
+function follow(dx, c, has) { // 1:1 jusqu'au seuil, puis tanh plafonné à +50 % ; mur ×0,30 plafonné à 0,4 × seuil
+  const m = Math.abs(dx), s = dx < 0 ? -1 : 1;
+  if (!has) return s * Math.min(m * 0.30, c * 0.4);
+  if (m <= c) return s * m;
+  const over = c * 0.5;
+  return s * (c + over * Math.tanh((m - c) / over));
+}
+function edgeAlpha(p) { // lueur : 0 jusqu'à 65 % du seuil, 0,2 au seuil, 0,3 à 115 %
+  if (p <= 0.65) return 0;
+  if (p <= 1) return (p - 0.65) / 0.35 * 0.2;
+  return 0.2 + 0.1 * Math.min(1, (p - 1) / 0.15);
+}
+function commitDir(dx, vx, c) { // distance d'abord, vitesse ensuite ; true = suivante (glissement vers la gauche)
+  const o = Math.abs(dx) >= c ? dx : Math.abs(vx) >= FLING ? vx : 0;
+  return o === 0 ? null : o < 0;
+}
+// Fable : relâché à contresens (> 300 dp/s) = annulation, même au-delà du seuil ; sinon règle inchangée
+function fCommitDir(dx, vx, c) {
+  if (Math.abs(dx) >= c) return dx * vx < 0 && Math.abs(vx) >= REVERSE ? null : dx < 0;
+  return Math.abs(vx) >= FLING ? vx < 0 : null;
+}
+const fFollow = (dx, w, has) => has ? Math.max(-w, Math.min(w, dx)) : Math.sign(dx) * Math.min(Math.abs(dx) * 0.30, WALL); // 1:1, mur 48 dp
+const fRamp = (m, c) => Math.max(0, Math.min(1, (m - 8) / (c - 8))); // pastille : 0 à 8 dp, 1 au seuil
+// ---------------------------------------------------------------- courbes
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+  return p => {
+    if (p <= 0) return 0; if (p >= 1) return 1;
+    let t = p;
+    for (let i = 0; i < 8; i++) { const e = X(t) - p, d = dX(t); if (Math.abs(e) < 1e-6) return Y(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+    let lo = 0, hi = 1; t = p;
+    for (let i = 0; i < 30; i++) { if (X(t) < p) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return Y(t);
+  };
+}
+const lin = p => p;
+const EZ = {losi: bezier(0, 0, 0.2, 1), tab: bezier(0.2, 0.8, 0.2, 1), enter: bezier(0.05, 0.7, 0.1, 1), exit: bezier(0.3, 0, 0.8, 0.15), inout: bezier(0.4, 0, 0.2, 1)};
+// ---------------------------------------------------------------- horloge virtuelle, minuteries, animations
+let now = 0, gen = 0;
+const timers = [], anims = new Set();
+function after(ms, fn) { timers.push({at: now + ms, fn, g: gen}); }
+function runTimers() {
+  timers.sort((a, b) => a.at - b.at);
+  while (timers.length && timers[0].at <= now) { const t = timers.shift(); if (t.g === gen) t.fn(); }
+}
+function run(fn) { const a = {fn}; anims.add(a); return a; } // fn(dt) renvoie true quand c'est fini
+function Tween(dur, ease) {
+  return {t: 0, p: 0, e: 0, done: false, step(dt) { this.t = Math.min(dur, this.t + dt); this.p = dur ? this.t / dur : 1; this.e = ease(this.p); this.done = this.t >= dur; }};
+}
+function Spring(x, to, k, v, clamp) { // ressort amorti critique (dampingRatio 1), pas exact ; dp, dp/s, ms
+  const w = Math.sqrt(k);
+  return {x, v: v || 0, done: false, step(dt) {
+    if (this.done) return;
+    const y = this.x - to, s = dt / 1000, ex = Math.exp(-w * s), c = this.v + w * y;
+    let ny = (y + c * s) * ex, nv = (this.v - w * c * s) * ex;
+    if (clamp && y !== 0 && Math.sign(ny) !== Math.sign(y)) { ny = 0; nv = 0; } // trajectoire bornée à la cible
+    this.x = to + ny; this.v = nv;
+    if (Math.abs(ny) < 0.1 && Math.abs(nv) < 5) { this.x = to; this.v = 0; this.done = true; }
+  }};
+}
+// ---------------------------------------------------------------- état
+const S = {screen: 'topic', variant: 'cur', scen: 'fast', force: false, slow: false, reduce: false, traces: false, page: 12, tab: 0, busy: false, prev: null, back: null, keep: null};
+const mem = new Set(['p12', 't0']);
+let G = null, TR = null, ST = null, HC = {arm: 0, conf: 0, dis: 0}, netReq = 0;
+const pos = {}, isF = () => S.variant[0] === 'F';
+const O = {mk: {side: 'R', w: 32, rev: 0, op: 0, text: '', color: '', kind: 'pill'}, lbl: {show: false, text: '', strong: false},
+  fp: {show: false, x: 0, left: true, op: 0, text: '', on: false, color: ''}, lg: {show: false, side: 'R', rev: 0, text: '', on: false, wall: false}, hair: false};
+const W = () => surface.clientWidth;
+const curKey = () => S.screen === 'topic' ? 'p' + S.page : 't' + S.tab;
+function targetKey(fwd) {
+  if (S.screen === 'topic') { const n = S.page + (fwd ? 1 : -1); return n >= 1 && n <= PAGES ? 'p' + n : null; }
+  return 't' + ((S.tab + (fwd ? 1 : -1) + TABS.length) % TABS.length);
+}
+const label = k => k[0] === 'p' ? 'p. ' + k.slice(1) : TABS[+k.slice(1)].n;
+const keyColor = k => k[0] === 'p' ? pageColor(+k.slice(1)) : TABS[+k.slice(1)].c;
+function setDisplayed(k) { if (k[0] === 'p') S.page = +k.slice(1); else S.tab = +k.slice(1); renderBar(); }
+// ---------------------------------------------------------------- données simulées
+function delayOf(key, retry) {
+  if (retry) return {ms: 150};
+  if (key === S.keep || S.scen === 'mem' || (mem.has(key) && !S.force)) return {ms: 0};
+  return {disk: {ms: 30}, fast: {ms: 150}, slow: {ms: 800}, error: {ms: 500, fail: true}}[S.scen];
+}
+const previewMode = k => delayOf(k).ms === 0 || S.scen === 'disk' ? 'content' : 'skeleton'; // C/D : lecture locale seulement
+function request(key, cb, retry) {
+  const d = delayOf(key, retry);
+  if (!d.ms) { mem.add(key); cb('ok'); return; }
+  if (d.ms > 30) netReq++;
+  after(d.ms, () => { if (d.fail) cb('err'); else { mem.add(key); cb('ok'); } });
+}
+function load(key, grace, onFirst, onLater) { // premier rendu : données si elles arrivent avant la grâce, sinon squelette
+  let first = false;
+  const fire = m => { if (!first) { first = true; onFirst(m); } else onLater(m); };
+  request(key, r => fire(r === 'ok' ? 'content' : 'error'));
+  if (!first) { if (grace === 0) fire('skeleton'); else after(grace, () => { if (!first) fire('skeleton'); }); }
+}
+// ---------------------------------------------------------------- contenu factice
+const PSEUDOS = ['Kalimero75', 'Tonton_Biloute', 'VieuxGeek', 'Mme_Pastis', 'Zorglub_92', 'GrosRouleur', 'Pepe_Overclock', 'CrocoDandy', 'Bricodeur', 'Moustachu42', 'LaChouette', 'Gedeon', 'Patafix', 'Coquelicot', 'Biscotte', 'Pistache', 'Trotinette', 'Grumpf'];
+const SENT = ['Je confirme, la batterie tient bien mieux depuis que je ne la laisse plus en charge toute la nuit.',
+  'Quelqu\'un a testé le nouveau moteur pédalier ? Les retours que j\'ai lus sont plutôt bons.',
+  'Petite balade de 40 km ce matin, il reste 35 % d\'autonomie malgré pas mal de côtes.',
+  'Pour les freins, j\'ai changé les plaquettes au bout de 3000 km, rien d\'anormal.',
+  'Attention aux chargeurs génériques, le mien a lâché au bout de deux semaines.', 'Merci pour le lien, je regarde ça ce soir.',
+  'Le vendeur m\'a conseillé un antivol en U plus une chaîne pour la roue avant.', 'En hiver je perds facilement 20 % d\'autonomie, c\'est normal d\'après vous ?',
+  'J\'ai enfin trouvé un garage à vélos sécurisé près de la gare, ça change la vie.', 'Mise à jour du firmware faite, l\'assistance est plus douce au démarrage.',
+  'Pneus gonflés à 3,5 bars, ça roule nettement mieux sur route.', 'Quelqu\'un connaît un bon réparateur vers Lyon ?',
+  'Ma prime à l\'achat est arrivée, trois mois après le dossier.', 'Je déconseille les garde-boue clipsés, ils vibrent dès qu\'on sort du bitume.',
+  'On parle bien du modèle 2026, celui avec la batterie dans le cadre ?', '+1, même constat de mon côté.',
+  'Le TU mériterait une FAQ en première page, les mêmes questions reviennent souvent.', 'Sortie du dimanche : 62 km, deux crevaisons, mais quel temps magnifique.'];
+const TITLES = ['[TU] Café : machines expresso et moulins', 'Recettes du dimanche', '[TU] Photo amateur : vos sorties', 'Aide montage PC 2026', 'Potager urbain sur balcon',
+  '[TU] Randonnée et bivouac', 'Claviers mécaniques', 'Cuisine japonaise maison', 'Astronomie amateur', 'Retrogaming : consoles 16 bits', 'Rénovation : la maison de A à Z',
+  'Séries TV : on en parle', 'Le topic des chats', 'Linux au quotidien', 'Échecs : parties commentées', 'Vinyles et platines', 'Course à pied', 'Domotique maison',
+  'Mécanique auto', 'Jeux de société', 'Photo argentique', 'Brassage amateur', 'Voyages en train de nuit', 'Montagne : refuges et itinéraires'];
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+const pad = n => String(n).padStart(2, '0');
+function pageColor(n) { return `hsl(${Math.round(n * 137.508) % 360} 58% 42%)`; }
+const ghosts = n => Array.from({length: n}, (_, i) => `<div class="post"><div class="av" style="background:var(--skel)"></div><div class="pb"><div class="gl" style="width:40%"></div><div class="gl"></div><div class="gl" style="width:${60 + (i * 13) % 35}%"></div></div></div>`).join('');
+const errHTML = t => `<div class="err"><p class="et">${t}</p><p>Le serveur n'a pas répondu.</p><button type="button" data-act="retry">Réessayer</button><button type="button" data-act="back">Revenir</button></div>`;
+function topicHTML(n, mode) {
+  const col = pageColor(n), ident = S.variant !== 'cur';
+  if (mode === 'empty' || mode === 'bare') return '';
+  if (mode === 'error') return errHTML(`Page ${n} indisponible`);
+  if (mode === 'skeleton') return (ident ? `<div class="pband" style="--pc:${col}">Page ${n}<small>chargement…</small></div>` : '<div class="ring"></div>') + ghosts(5);
+  const r = rng(n * 7919);
+  let h = `<div class="pband" style="--pc:${col}">Page ${n}<small>/ ${PAGES}</small></div>`;
+  for (let i = 0; i < 10; i++) {
+    const who = pick(r, PSEUDOS), k = 2 + Math.floor(r() * 3);
+    let txt = ''; for (let j = 0; j < k; j++) txt += pick(r, SENT) + ' ';
+    h += `<article class="post"><div class="av" style="background:${col}">${who[0]}</div><div class="pb"><div class="ph"><b>${who}</b><span>${pad(1 + (n * 3 + Math.floor(i / 4)) % 28)}/11/2026 ${pad(8 + (i + n) % 14)}:${pad((n * 17 + i * 7) % 60)}</span></div><p>${txt}</p></div></article>`;
+  }
+  return h;
+}
+function tabHTML(i, mode) {
+  const t = TABS[i];
+  if (mode === 'empty' || mode === 'bare') return '';
+  if (mode === 'error') return errHTML(`Onglet ${t.n} indisponible`);
+  if (mode === 'skeleton') return `<div class="thead" style="--tc:${t.c}">${t.n}<small>chargement…</small></div>` + Array.from({length: 9}, (_, j) =>
+    `<div class="row" style="--tc:${t.c}"><div class="m4"></div><div class="rb"><div class="gl" style="width:${55 + (j * 17) % 40}%"></div><div class="gl" style="width:35%"></div></div></div>`).join('');
+  const r = rng(1000 + i * 31), titles = TITLES.map(t => [r(), t]).sort((a, b) => a[0] - b[0]).map(e => e[1]);
+  let h = '';
+  for (let j = 0; j < 12; j++) {
+    const plus = r() < 0.55 ? `<span class="pill">+${1 + Math.floor(r() * 40)}</span>` : '';
+    h += `<div class="row" style="--tc:${t.c}"><div class="m4"></div><div class="rb"><div class="rt">${titles[j]}</div><div class="ra">${pick(r, PSEUDOS)} · ${j < 4 ? 'aujourd\'hui' : 'hier'} ${pad(8 + Math.floor(r() * 15))}:${pad(Math.floor(r() * 60))}</div></div>${plus}</div>`;
+  }
+  return h;
+}
+// ---------------------------------------------------------------- volets
+function mkPane() { const el = document.createElement('div'); el.className = 'pane'; surface.insertBefore(el, surface.firstChild); return {el, sig: '', key: '', mode: '', x: 0, op: 1, cop: 1, show: false, lastX: null}; }
+const panes = [mkPane(), mkPane()];
+const P = {cur: panes[0], nb: panes[1]};
+function fill(p, key, mode) {
+  const sig = key + '|' + mode + '|' + (S.variant === 'cur');
+  if (p.sig === sig) return;
+  const fresh = p.key !== key;
+  p.sig = sig; p.key = key; p.mode = mode; p.lastX = null;
+  p.el.innerHTML = key[0] === 'p' ? topicHTML(+key.slice(1), mode) : tabHTML(+key.slice(1), mode);
+  if (fresh) p.el.scrollTop = isF() && key[0] === 'p' && mode === 'content' ? pos[key] || 0 : 0; // Fable : page telle que quittée
+}
+function show(p, key, mode, x = 0, op = 1) { fill(p, key, mode); p.x = x; p.op = op; p.cop = 1; p.show = true; }
+function swap() { const t = P.cur; P.cur = P.nb; P.nb = t; P.nb.show = false; }
+const paneOf = key => panes.find(p => p.show && p.key === key);
+// ---------------------------------------------------------------- fin de transition commune
+function startTR(key, fwd) { if (S.screen === 'topic') pos[curKey()] = P.cur.el.scrollTop; S.prev = curKey(); S.busy = true; TR = {key, fwd, moving: true, pending: null, fade: false}; }
+function later(m) { TR.pending = m; if (!TR.moving) applyLater(); }
+function applyLater() { // les données remplacent le squelette au repos (C/D : fondu de 90 ms)
+  const m = TR.pending, key = TR.key; TR.pending = null;
+  if (P.cur.key === key && P.cur.mode === m) { settle(); return; }
+  if (TR.fade && P.cur.mode === 'skeleton') {
+    show(P.nb, key, 'skeleton', 0, 1); fill(P.cur, key, m);
+    const tw = Tween(90, lin);
+    run(dt => { tw.step(dt); P.nb.op = 1 - tw.p; if (tw.done) { P.nb.show = false; settle(); } return tw.done; });
+  } else { fill(P.cur, key, m); settle(); }
+}
+function settle() {
+  TR.moving = false;
+  if (TR.pending) { applyLater(); return; }
+  P.cur.x = 0; P.cur.op = 1; P.cur.show = true;
+  if (P.cur.mode === 'content' || P.cur.mode === 'error') { S.busy = false; P.nb.show = false; endStats(); }
+}
+// ---------------------------------------------------------------- variantes
+const Actuel = {
+  drag(dx) {
+    const c = commitPx(W()), off = follow(dx, c, !!targetKey(dx < 0));
+    P.cur.x = off;
+    const armed = Math.abs(off) >= c;
+    if (armed && !G.armed) haptic('arm');
+    G.armed = armed;
+  },
+  cancel() { const sp = Spring(P.cur.x, 0, 1500, 0); S.back = run(dt => { sp.step(dt); P.cur.x = sp.x; return sp.done; }); },
+  commit(key, fwd, vx, tap) {
+    const w = W();
+    if (S.screen === 'topic') {
+      const open = () => { // onOpenPage : la page n'est remplacée qu'à l'arrivée des données (ou du squelette après 250 ms)
+        TR.moving = false;
+        load(key, GRACE, m => { setDisplayed(key); show(P.cur, key, m); renderBar(); settle(); }, m => { show(P.cur, key, m); renderBar(); settle(); });
+      };
+      if (tap) { open(); return; }
+      const tw = Tween(200, EZ.losi), x0 = P.cur.x, x1 = fwd ? -w : w;
+      run(dt => { tw.step(dt); P.cur.x = x0 + (x1 - x0) * tw.e; if (tw.done) open(); return tw.done; });
+      return;
+    }
+    // Drapeaux : le ressort du parent part au relâché ; le glissement de 280 ms n'arrive que quand le ViewModel a publié
+    // l'onglet (TABLAG, durée supposée) : entre-temps l'ancien onglet repart vers le centre, à contresens.
+    const dir = fwd ? 1 : -1;
+    let mode = 'empty';
+    request(key, r => {
+      mode = r === 'ok' ? 'content' : 'error';
+      const p = paneOf(key); if (p) fill(p, key, mode);
+      if (!TR.moving && p) settle();
+    });
+    const sp = tap ? null : Spring(P.cur.x, 0, 1500, 0);
+    let lag = TABLAG, tw = null;
+    run(dt => {
+      if (sp) sp.step(dt);
+      const par = sp ? sp.x : 0;
+      if (!tw) {
+        P.cur.x = par; lag -= dt;
+        if (lag > 0.5) return false;
+        tw = Tween(280, EZ.tab); setDisplayed(key); show(P.nb, key, mode, par + dir * w); return false;
+      }
+      tw.step(dt);
+      P.cur.x = par - dir * w * tw.e; P.nb.x = par + dir * w * (1 - tw.e);
+      if (!tw.done || (sp && !sp.done)) return false;
+      swap(); settle(); return true;
+    });
+  },
+};
+const A = {
+  drag(dx) {
+    const fwd = dx < 0, tk = targetKey(fwd);
+    if (!tk) { O.mk.op = 0; return; }
+    const p = Math.min(1, Math.abs(dx) / commitPx(W()));
+    Object.assign(O.mk, {side: fwd ? 'R' : 'L', w: 32, rev: 32 * p, op: p, text: label(tk), color: keyColor(tk), kind: 'pill'});
+  },
+  cancel() { const o0 = O.mk.op, tw = Tween(90, lin); S.back = run(dt => { tw.step(dt); O.mk.op = o0 * (1 - tw.p); return tw.done; }); },
+  commit(key, fwd, vx, tap) {
+    if (!tap) Object.assign(O.mk, {rev: 32, op: 1, text: label(key), color: keyColor(key), side: fwd ? 'R' : 'L', kind: 'pill', w: 32});
+    load(key, GRACE, m => {
+      setDisplayed(key); O.mk.op = 0; P.cur.show = false;
+      const s = fwd ? 16 : -16, tw = Tween(140, EZ.enter);
+      show(P.nb, key, m, s, 0.85);
+      run(dt => { tw.step(dt); P.nb.x = s * (1 - tw.e); P.nb.op = 0.85 + 0.15 * tw.e; if (tw.done) { swap(); settle(); } return tw.done; });
+    }, later);
+  },
+};
+const B = {
+  drag(dx) {
+    const fwd = dx < 0, tk = targetKey(fwd), sg = dx < 0 ? -1 : 1;
+    if (!tk) { P.cur.x = sg * Math.min(Math.abs(dx) * 0.25, 16); O.mk.op = 0; return; }
+    const p = Math.min(1, Math.abs(dx) / commitPx(W()));
+    P.cur.x = sg * 12 * p;
+    Object.assign(O.mk, {side: fwd ? 'R' : 'L', w: 12, rev: 12 * p, op: p, text: label(tk), color: keyColor(tk), kind: 'strip'});
+  },
+  cancel() {
+    const sp = Spring(P.cur.x, 0, 700, 0), o0 = O.mk.op, x0 = Math.abs(P.cur.x) || 1;
+    S.back = run(dt => { sp.step(dt); P.cur.x = sp.x; O.mk.rev = Math.min(12, Math.abs(sp.x)); O.mk.op = o0 * Math.abs(sp.x) / x0; return sp.done; });
+  },
+  commit(key, fwd, vx, tap) {
+    load(key, GRACE, m => {
+      setDisplayed(key);
+      const x0 = P.cur.x, sg = fwd ? -1 : 1, mo = O.mk.op, tw = Tween(220, lin);
+      show(P.nb, key, m, -sg * 24, 0);
+      run(dt => {
+        tw.step(dt);
+        P.cur.x = x0 + (sg * 24 - x0) * EZ.exit(tw.p); P.cur.op = Math.max(0, 1 - tw.t / 90); O.mk.op = mo * P.cur.op;
+        P.nb.x = -sg * 24 * (1 - EZ.enter(tw.p)); P.nb.op = Math.min(1, Math.max(0, (tw.t - 30) / 150));
+        if (tw.done) { swap(); settle(); }
+        return tw.done;
+      });
+    }, later);
+  },
+};
+const C = {
+  drag(dx) {
+    const w = W(), fwd = dx < 0, tk = targetKey(fwd), sg = dx < 0 ? -1 : 1;
+    if (!tk) { P.cur.x = sg * Math.min(Math.abs(dx) * 0.25, 16); P.nb.show = false; return; }
+    const x = Math.max(-w, Math.min(w, dx));
+    P.cur.x = x;
+    if (x === 0) { P.nb.show = false; return; }
+    fill(P.nb, tk, previewMode(tk)); // aspect verrouillé : aucune requête pendant le geste
+    P.nb.x = x + (fwd ? w : -w); P.nb.op = 1; P.nb.show = true;
+  },
+  cancel() {
+    const sp = Spring(P.cur.x, 0, 700, 0), off = P.nb.x - P.cur.x;
+    S.back = run(dt => { sp.step(dt); P.cur.x = sp.x; P.nb.x = sp.x + off; if (sp.done) P.nb.show = false; return sp.done; });
+  },
+  commit(key, fwd, vx) {
+    const w = W(), off = fwd ? w : -w;
+    TR.fade = true;
+    show(P.nb, key, previewMode(key), P.cur.x + off);
+    setDisplayed(key);
+    request(key, r => later(r === 'ok' ? 'content' : 'error'));
+    const sp = Spring(P.cur.x, -off, 400, Math.max(-2000, Math.min(2000, vx)), true);
+    run(dt => { sp.step(dt); P.cur.x = sp.x; P.nb.x = sp.x + off; if (sp.done) { swap(); settle(); } return sp.done; });
+  },
+};
+const Reduced = { // A-D avec « Mouvement réduit » : geste et seuils gardés, libellé fixe, bascule en 0 ms
+  drag(dx) {
+    const fwd = dx < 0, tk = targetKey(fwd);
+    O.lbl = {show: true, text: tk ? (fwd ? label(tk) + ' ›' : '‹ ' + label(tk)) : (fwd ? 'Dernière page' : 'Première page'), strong: !!tk && Math.abs(dx) >= commitPx(W())};
+  },
+  cancel() { O.lbl.show = false; },
+  commit(key) { O.lbl.show = false; load(key, 0, m => { setDisplayed(key); show(P.cur, key, m); settle(); }, later); },
+};
+// ---------------------------------------------------------------- variantes Fable (fable-swipe.md §3)
+function fTick(dx, has) { // une vibration au franchissement du seuil, une autre si on repasse dessous
+  const armed = has && Math.abs(dx) >= commitPx(W());
+  if (armed && !G.armed) haptic('arm');
+  if (!armed && G.armed) haptic('dis');
+  G.armed = armed;
+}
+function fText(tk, fwd) {
+  if (!tk) return fwd ? 'Dernière page' : 'Première page';
+  if (tk[0] === 'p') return 'Page ' + tk.slice(1);
+  const wrap = fwd ? S.tab === TABS.length - 1 : S.tab === 0;
+  return TABS[+tk.slice(1)].n + (wrap ? ' ↺' : '');
+}
+function fPill(x, tk, fwd, on, force) { // pastille dans la bande, à 16 dp du bord de la page ; au mur, posée contre le bord de l'écran
+  const w = W(), m = Math.abs(x);
+  if (m === 0 || force === false) { O.fp.show = false; return; }
+  Object.assign(O.fp, {show: true, left: fwd, text: fText(tk, fwd), color: tk && tk[0] === 't' ? keyColor(tk) : '', on,
+    x: tk ? (fwd ? w + x + 16 : x - 16) : (fwd ? w - 8 : 8), op: tk ? fRamp(m, commitPx(w)) : Math.min(1, m / 24)});
+  if (!tk) O.fp.left = !fwd;
+}
+function fPreview(tk, fwd) { // ce que B peut montrer sans rien demander au forum
+  if (delayOf(tk).ms === 0) return 'content';                                   // mémoire : page telle que quittée
+  if (S.scen === 'disk') return S.screen === 'flags' || fwd ? 'content' : 'bare'; // disque : haut de N+1 ; N-1 arrive ailleurs qu'en haut
+  return 'bare';                                                                 // rien de local : feuille nue
+}
+function fFadeIn(p) { p.cop = 0; const tw = Tween(FADE, lin); run(dt => { tw.step(dt); p.cop = tw.p; return tw.done; }); }
+function fCancel(vx, withNb) {
+  const sp = Spring(P.cur.x, 0, K_CANCEL, vx || 0, true), off = P.nb.x - P.cur.x, fwd = P.cur.x < 0, tk = targetKey(fwd), pill = O.fp.show;
+  S.back = run(dt => {
+    sp.step(dt); P.cur.x = sp.x; if (withNb) P.nb.x = sp.x + off;
+    fPill(sp.x, tk, fwd, false, pill);
+    if (sp.done) { P.nb.show = false; O.fp.show = false; }
+    return sp.done;
+  });
+}
+function fCommit(key, fwd, vx, pre) { // demande au relâché ; l'entrante arrive collée à la sortante, un seul ressort
+  const off = (fwd ? 1 : -1) * (W() + GAP);
+  O.fp.show = false;
+  let got = null, shown = false;
+  const put = m => {
+    const p = paneOf(key);
+    if (!TR || TR.key !== key || !p) return;
+    if (p.mode === 'content') m = 'content'; // un aperçu local reste affiché : l'échec du rafraîchissement est avalé, comme aujourd'hui
+    if (p.mode !== m) { fill(p, key, m); fFadeIn(p); }
+    if (!TR.moving && S.busy) settle();
+  };
+  request(key, r => { got = r === 'ok' ? 'content' : 'error'; if (shown) put(got); });
+  const first = pre === 'content' ? 'content' : got || 'bare';
+  show(P.nb, key, first, P.cur.x + off); shown = true;
+  setDisplayed(key);
+  if (first === 'bare') after(GRACE, () => { if (!got) put('skeleton'); });
+  const sp = Spring(P.cur.x, -off, K_COMMIT, vx, true);
+  run(dt => { sp.step(dt); P.cur.x = sp.x; P.nb.x = sp.x + off; if (sp.done) { swap(); settle(); } return sp.done; });
+}
+const FA = {
+  drag(dx) {
+    const fwd = dx < 0, tk = targetKey(fwd);
+    fTick(dx, !!tk);
+    P.cur.x = fFollow(dx, W(), !!tk);
+    fPill(P.cur.x, tk, fwd, G.armed);
+  },
+  cancel(vx) { fCancel(vx, false); },
+  commit(key, fwd, vx) { fCommit(key, fwd, vx, null); },
+};
+const FB = {
+  drag(dx) {
+    const w = W(), fwd = dx < 0, tk = targetKey(fwd);
+    fTick(dx, !!tk);
+    const x = P.cur.x = fFollow(dx, w, !!tk);
+    let pm = null;
+    if (tk && x !== 0) { // lecture locale seulement : aucune requête pendant le geste
+      pm = fPreview(tk, fwd); fill(P.nb, tk, pm);
+      P.nb.x = x + (fwd ? 1 : -1) * (w + GAP); P.nb.op = 1; P.nb.cop = 1; P.nb.show = true;
+    } else P.nb.show = false;
+    fPill(x, tk, fwd, G.armed, !tk || pm === 'bare' || fText(tk, fwd).endsWith('↺'));
+  },
+  cancel(vx) { fCancel(vx, true); },
+  commit(key, fwd, vx) { fCommit(key, fwd, vx, fPreview(key, fwd)); },
+};
+const fZero = () => S.reduce && S.variant === 'FC'; // animations système coupées : ni ressort ni fondu
+const FC = {
+  drag(dx) {
+    const fwd = dx < 0, tk = targetKey(fwd), m = Math.abs(dx);
+    fTick(dx, !!tk);
+    Object.assign(O.lg, {show: m > 0, side: fwd ? 'R' : 'L', rev: tk ? Math.min(m, TONGUE) : Math.min(m * 0.30, 24), wall: !tk, on: G.armed,
+      text: tk ? `<b>${fwd ? '›' : '‹'}</b>${tk[0] === 'p' ? 'p. ' + tk.slice(1) : fText(tk, fwd)}` : fText(null, fwd)});
+  },
+  retract() {
+    O.lg.on = false;
+    if (fZero()) { O.lg.show = false; return null; }
+    const sp = Spring(O.lg.rev, 0, K_CANCEL, 0, true);
+    return run(dt => { sp.step(dt); O.lg.rev = sp.x; if (sp.done) O.lg.show = false; return sp.done; });
+  },
+  cancel() { S.back = this.retract(); },
+  commit(key) {
+    const dur = fZero() ? 0 : FADE;
+    this.retract(); O.hair = true; TR.moving = false;
+    let got = null;
+    const xf = m => { // l'ancienne page reste en place jusqu'à ce que la suite soit prête, puis fondu croisé sans déplacement
+      if (!TR || TR.key !== key) return;
+      if (TR.moving) { TR.q = m; return; }
+      TR.moving = true; O.hair = false; setDisplayed(key);
+      show(P.nb, key, m, 0, 0);
+      const tw = Tween(dur, lin);
+      run(dt => {
+        tw.step(dt); P.nb.op = tw.p;
+        if (tw.done) { swap(); TR.moving = false; if (TR.q) { const q = TR.q; TR.q = null; xf(q); } else settle(); }
+        return tw.done;
+      });
+    };
+    request(key, r => { got = r === 'ok' ? 'content' : 'error'; xf(got); });
+    if (!got) after(GRACE, () => { if (!got) xf('skeleton'); });
+  },
+};
+const VARIANTS = {cur: Actuel, A, B, C, D: C, FA, FB, FC};
+const variant = () => S.variant === 'cur' ? Actuel : isF() ? (S.reduce ? FC : VARIANTS[S.variant]) : S.reduce ? Reduced : VARIANTS[S.variant];
+// ---------------------------------------------------------------- haptique et mesures
+function haptic(kind) {
+  HC[kind]++;
+  try {
+    const ua = navigator.userActivation;
+    if ((!ua || ua.hasBeenActive) && typeof navigator.vibrate === 'function') navigator.vibrate(kind === 'conf' ? 18 : 8);
+  } catch (e) { /* vibration indisponible (iframe, ordinateur) */ }
+}
+function markCommit(fwd, key, vx) { ST = {t0: now, key, sg: fwd ? -1 : 1, first: null, emptyMs: 0, back: false, fx: G ? G.lastX : null, end: null, vf: vx || 0, out: P.cur, ox: P.cur.x, v1: null}; for (const p of panes) p.lastX = null; }
+function statFrame(dt) {
+  if (!ST || ST.end != null) return;
+  if (ST.v1 == null && dt > 0) ST.v1 = (ST.out.x - ST.ox) / dt * 1000; // vitesse imposée à la page à la première image
+  const w = W(); let cover = 0;
+  for (const p of panes) {
+    if (!p.show || p.op <= 0) { p.lastX = null; continue; }
+    if (ST.first == null && p.key === ST.key && p.mode !== 'empty' && Math.abs(p.x) < w - 1) ST.first = now - ST.t0;
+    if (p.mode !== 'empty') cover += p.op * Math.max(0, Math.min(w, p.x + w) - Math.max(0, p.x));
+    if (p.lastX != null && (p.x - p.lastX) * ST.sg < -0.5) ST.back = true;
+    p.lastX = p.x;
+  }
+  if (cover < 0.25 * w && ST.t0 < now) ST.emptyMs += dt;
+}
+function endStats() {
+  if (!ST || ST.end != null) return;
+  ST.end = now - ST.t0;
+  if (ST.first == null) ST.first = ST.end;
+  $('#stats').textContent = `Validé vers ${label(ST.key)} · 1er rendu de la cible : ${Math.round(ST.first)} ms · fond seul (moins d'un quart de l'écran couvert) : ${Math.round(ST.emptyMs)} ms · recul après validation : ${ST.back ? 'oui' : 'non'} · vitesse du doigt au relâché ${Math.round(ST.vf)} dp/s, de la page à la première image ${Math.round(ST.v1 || 0)} dp/s · au repos à ${Math.round(ST.end)} ms · vibrations : ${HC.arm} armement, ${HC.dis} désarmement, ${HC.conf} confirmation · requêtes réseau depuis le début : ${netReq}.`;
+}
+// ---------------------------------------------------------------- geste (pipeline unique, réel ou rejoué)
+function down(x, y, t, id) {
+  if (G || S.busy || P.cur.mode !== 'content') return;
+  if (x < DEAD || x > W() - DEAD) return; // bandes système : jamais de départ
+  G = {id, x0: x, y0: y, sx: 0, dx: 0, captured: false, armed: false, samples: [[t, x]], lastX: x, lastY: y};
+  HC = {arm: 0, conf: 0, dis: 0};
+}
+function move(x, y, t) {
+  G.lastX = x; G.lastY = y; G.samples.push([t, x]);
+  while (G.samples.length > 2 && t - G.samples[0][0] > 150) G.samples.shift();
+  if (!G.captured) {
+    const dx = x - G.x0, dy = y - G.y0;
+    if (Math.abs(dy) > SLOP && Math.abs(dy) > Math.abs(dx)) { G = null; return; } // défilement vertical
+    if (Math.abs(dx) <= SLOP) return;
+    G.captured = true; G.sx = Math.sign(dx) * SLOP;
+    if (S.back) { anims.delete(S.back); S.back = null; }
+  }
+  G.dx = (x - G.x0) - G.sx; // suivi 1:1 à partir du seuil tactile
+  variant().drag(G.dx);
+}
+function velocity(tUp) {
+  const s = G.samples, last = s[s.length - 1];
+  if (s.length < 2 || tUp - last[0] > 40) return 0; // doigt immobile au lever
+  const pts = s.filter(p => last[0] - p[0] <= 100);
+  if (pts.length < 2) return 0;
+  const n = pts.length, mt = pts.reduce((a, p) => a + p[0], 0) / n, mx = pts.reduce((a, p) => a + p[1], 0) / n;
+  let num = 0, den = 0;
+  for (const p of pts) { num += (p[0] - mt) * (p[1] - mx); den += (p[0] - mt) ** 2; }
+  return den ? num / den * 1000 : 0;
+}
+function up(t) {
+  const g = G; if (!g) return;
+  if (!g.captured) { G = null; return; }
+  const vx = velocity(t), fwd = (isF() ? fCommitDir : commitDir)(g.dx, vx, commitPx(W())), key = fwd == null ? null : targetKey(fwd);
+  if (key) commitTo(key, fwd, vx, false); else variant().cancel(vx);
+  G = null;
+}
+function cancelGesture() { if (G && G.captured) variant().cancel(); G = null; }
+function commitTo(key, fwd, vx, tap) {
+  if (S.back) { anims.delete(S.back); S.back = null; }
+  markCommit(fwd, key, vx); startTR(key, fwd);
+  if (!tap && !(isF() && G && G.armed)) haptic('conf'); // Fable : pas de seconde vibration si le seuil a déjà vibré
+  variant().commit(key, fwd, vx, tap);
+}
+function rel(e) { const r = surface.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+surface.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button > 0) return; const [x, y] = rel(e); down(x, y, e.timeStamp, e.pointerId); });
+surface.addEventListener('pointermove', e => {
+  if (!G || e.pointerId !== G.id) return;
+  const was = G.captured, [x, y] = rel(e);
+  move(x, y, e.timeStamp);
+  if (G && G.captured && !was) { try { surface.setPointerCapture(e.pointerId); } catch (err) { /* pointeur déjà relâché */ } }
+});
+surface.addEventListener('pointerup', e => { if (G && e.pointerId === G.id) up(e.timeStamp); });
+surface.addEventListener('pointercancel', e => { if (G && e.pointerId === G.id) cancelGesture(); });
+function synth(kind, fwd) { // geste rejoué sur l'horloge virtuelle (le ralenti s'applique aussi)
+  if (G || S.busy || P.cur.mode !== 'content') return;
+  const w = W(), y = surface.clientHeight * 0.45, x0 = fwd ? w * 0.8 : w * 0.2, s = fwd ? -1 : 1, t0 = now;
+  const pk = commitPx(w) + 70; // « rev » : dépasse le seuil de 70 dp, puis revient de 50 dp en 64 ms (≈ 780 dp/s à contresens)
+  const plan = {long: {d: 0.5 * w, ms: 500, hold: 100, ease: EZ.inout}, fling: {d: 48, ms: 32, hold: 0, ease: lin}, cancel: {d: 48, ms: 400, hold: 60, ease: lin},
+    rev: {d: 1, ms: 364, hold: 0, ease: p => { const t = p * 364; return t <= 300 ? pk * EZ.inout(t / 300) : pk - 50 * (t - 300) / 64; }}}[kind];
+  down(x0, y, t0, 'synth');
+  if (!G) return;
+  for (let t = 8; t <= plan.ms; t += 8) after(t, () => { if (G && G.id === 'synth') move(x0 + s * plan.d * plan.ease(t / plan.ms), y, t0 + t); });
+  after(plan.ms + plan.hold, () => { if (G && G.id === 'synth') up(t0 + plan.ms + plan.hold); });
+}
+// ---------------------------------------------------------------- actions (onglets, erreur)
+function tapTab(i) {
+  if (G || S.busy || P.cur.mode !== 'content' || i === S.tab) return;
+  commitTo('t' + i, i > S.tab, 0, true);
+}
+function act(a) {
+  if (!TR || P.cur.mode !== 'error') return;
+  if (a === 'back') { S.keep = S.prev; commitTo(S.prev, !TR.fwd, 0, true); S.keep = null; return; } // la source reste en mémoire
+  const key = TR.key; S.busy = true;
+  TR = {key, fwd: TR.fwd, moving: false, pending: null, fade: TR.fade};
+  fill(P.cur, key, 'skeleton');
+  request(key, r => later(r === 'ok' ? 'content' : 'error'), true);
+}
+bar.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tapTab(+b.dataset.tab); });
+surface.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+// ---------------------------------------------------------------- rendu
+function renderBar() {
+  if (S.screen === 'topic') {
+    const sk = S.variant === 'cur' && P.cur.show && P.cur.mode === 'skeleton'; // actuel : le squelette efface aussi le titre et la pagination
+    bar.innerHTML = sk ? '<div class="tt"><div class="ttl">Sujet</div><div class="pg">Chargement…</div></div>'
+      : `<div class="tt"><div class="ttl">${TITLE}</div><div class="pg">p. <b>${S.page}</b> / ${PAGES}</div></div>`;
+    return;
+  }
+  bar.innerHTML = `<div class="fh">Drapeaux</div><div class="tabs" role="tablist">${TABS.map((t, i) =>
+    `<button type="button" role="tab" aria-selected="${i === S.tab}" data-tab="${i}" style="--tc:${t.c}"><i></i>${t.n}</button>`).join('')}</div>`;
+}
+const glowL = $('#glowL'), glowR = $('#glowR'), mk = $('#mk'), rl = $('#rl'), fp = $('#fp'), lg = $('#lg'), hair = $('#hair');
+const trF = $('#trF'), trO = $('#trO'), trI = $('#trI'), trC = $('#trC'), trDot = $('#trDot');
+function place(el, x) { if (x == null) { el.style.display = 'none'; return; } el.style.display = 'block'; el.style.left = x + 'px'; }
+function render() {
+  const w = W(), c = commitPx(w);
+  for (const p of panes) {
+    p.el.style.transform = `translate3d(${p.x}px,0,0)`;
+    p.el.style.opacity = p.op;
+    p.el.style.setProperty('--cop', p.cop);
+    p.el.style.visibility = p.show ? 'visible' : 'hidden';
+    p.el.style.zIndex = p === P.cur ? 1 : 2;
+  }
+  // Actuel, sujet : lueur de bord (espace non translaté) et ombre 8 dp une fois armé, lues sur le même décalage
+  let ga = 0, side = null, lift = false;
+  const x = P.cur.x;
+  if (S.variant === 'cur' && S.screen === 'topic' && P.cur.show && P.cur.mode === 'content' && x !== 0) {
+    lift = Math.abs(x) >= c;
+    if (targetKey(x < 0)) { side = x < 0 ? 'R' : 'L'; ga = edgeAlpha(Math.abs(x) / c); }
+  }
+  P.cur.el.classList.toggle('lift', lift); P.nb.el.classList.remove('lift');
+  const gw = Math.min(w * 0.1, 40) + 'px';
+  glowL.style.width = glowR.style.width = gw;
+  glowL.style.opacity = side === 'L' ? ga : 0; glowR.style.opacity = side === 'R' ? ga : 0;
+  const m = O.mk;
+  mk.className = `mk ${m.kind} ${m.side}`; mk.style.width = m.w + 'px'; mk.style.background = m.color; mk.textContent = m.text;
+  mk.style.opacity = m.op;
+  mk.style.transform = `translateX(${m.side === 'R' ? m.w - m.rev : m.rev - m.w}px)`;
+  surface.classList.toggle('fb', isF());
+  const f = O.fp;
+  fp.style.display = f.show ? 'block' : 'none'; fp.className = 'fp' + (f.on ? ' on' : ''); fp.style.opacity = f.op; fp.style.left = f.x + 'px';
+  fp.style.transform = f.left ? 'translateY(-50%)' : 'translate(-100%,-50%)';
+  const fh = (f.color ? `<i style="--tc:${f.color}"></i>` : '') + f.text; if (fp.innerHTML !== fh) fp.innerHTML = fh;
+  const l = O.lg;
+  lg.style.display = l.show ? 'flex' : 'none'; lg.className = `lg ${l.side}${l.on ? ' on' : ''}${l.wall ? ' wall' : ''}`;
+  lg.style.transform = `translateX(${l.side === 'R' ? TONGUE - l.rev : l.rev - TONGUE}px)`; if (lg.innerHTML !== l.text) lg.innerHTML = l.text;
+  hair.style.display = O.hair ? 'block' : 'none';
+  rl.style.display = O.lbl.show ? 'block' : 'none'; rl.textContent = O.lbl.text; rl.classList.toggle('on', O.lbl.strong);
+  // traces
+  for (const b of surface.querySelectorAll('.band')) b.style.display = S.traces ? 'block' : 'none';
+  if (!S.traces) { [trF, trO, trI, trC, trDot].forEach(e => { e.style.display = 'none'; }); return; }
+  const fx = G ? G.lastX : null;
+  place(trF, fx); place(trDot, fx); if (G) trDot.style.top = G.lastY + 'px';
+  place(trO, P.cur.show && P.cur.op > 0 && P.cur.x !== 0 ? (P.cur.x < 0 ? P.cur.x + w : P.cur.x) : null);
+  place(trI, P.nb.show && P.nb.op > 0 && P.nb.x !== 0 ? (P.nb.x > 0 ? P.nb.x : P.nb.x + w) : null);
+  place(trC, ST && ST.fx != null && (ST.end == null || now - ST.t0 < ST.end + 800) ? ST.fx : null);
+}
+function tick(dt) {
+  now += dt; runTimers();
+  for (const a of [...anims]) if (anims.has(a) && a.fn(dt)) anims.delete(a);
+  statFrame(dt); render();
+}
+let lastTs = null;
+function loop(ts) { if (lastTs != null) tick(Math.min(50, ts - lastTs) * (S.slow ? 0.25 : 1)); lastTs = ts; requestAnimationFrame(loop); }
+// ---------------------------------------------------------------- contrôles
+function reset() {
+  gen++; anims.clear(); timers.length = 0; G = null; TR = null; ST = null; S.busy = false; S.back = null;
+  O.mk.op = 0; O.lbl.show = false; O.fp.show = false; O.lg.show = false; O.hair = false;
+  for (const p of panes) { p.sig = ''; p.show = false; p.x = 0; p.op = 1; p.cop = 1; }
+  mem.add(curKey()); show(P.cur, curKey(), 'content');
+  $('#goto').style.display = S.screen === 'topic' ? '' : 'none';
+  renderBar(); render();
+}
+function syncRadios() { for (const r of document.querySelectorAll('input[name=screen]')) r.checked = r.value === S.screen; }
+for (const r of document.querySelectorAll('input[name=screen]')) r.addEventListener('change', () => { S.screen = r.value; if (S.screen === 'flags' && S.variant === 'D') { S.variant = 'C'; $('input[name=variant][value=C]').checked = true; } reset(); });
+for (const r of document.querySelectorAll('input[name=variant]')) r.addEventListener('change', () => { S.variant = r.value; if (r.value === 'D') { S.screen = 'topic'; syncRadios(); } reset(); });
+$('#scen').addEventListener('change', e => { S.scen = e.target.value; });
+$('#force').addEventListener('change', e => { S.force = e.target.checked; });
+$('#slow').addEventListener('change', e => { S.slow = e.target.checked; });
+$('#reduce').addEventListener('change', e => { S.reduce = e.target.checked; reset(); });
+$('#traces').addEventListener('change', e => { S.traces = e.target.checked; render(); });
+$('#amoled').addEventListener('change', e => { phone.classList.toggle('amoled', e.target.checked); });
+$('#w411').addEventListener('change', e => { phone.style.setProperty('--pw', e.target.checked ? '411px' : '360px'); reset(); });
+$('#clear').addEventListener('click', () => { mem.clear(); mem.add(curKey()); for (const k in pos) delete pos[k]; });
+for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => { S.page = +b.dataset.go; reset(); });
+$('#gprev').addEventListener('click', () => synth($('#gkind').value, false));
+$('#gnext').addEventListener('click', () => synth($('#gkind').value, true));
+// ---------------------------------------------------------------- autotest (?selftest) : rejoue les gestes sans affichage
+function selftest() {
+  const out = [], ok = (c, m) => { if (!c) out.push(m); };
+  ok(Math.abs(Math.abs(follow(180, 72, true)) - 107.8) < 0.2, 'suivi 180 dp -> ~108 dp');
+  ok(Math.abs(follow(-500, 72, false) + 28.8) < 1e-9, 'mur plafonné à 28,8 dp');
+  ok(edgeAlpha(0.65) === 0 && Math.abs(edgeAlpha(1) - 0.2) < 1e-9 && Math.abs(edgeAlpha(1.15) - 0.3) < 1e-9, 'lueur 0 / 0,2 / 0,3');
+  ok(commitDir(-40, -1500, 72) === true && commitDir(100, -1500, 72) === false && commitDir(40, 100, 72) === null, 'priorité distance puis vitesse');
+  const sp = Spring(-100, -360, 400, -2000, true); let over = false;
+  for (let i = 0; i < 200; i++) { sp.step(16); if (sp.x < -360) over = true; }
+  ok(!over && sp.done, 'ressort borné à la cible');
+  ok(fCommitDir(-100, 400, 72) === null && fCommitDir(-100, 200, 72) === true && fCommitDir(-100, -2000, 72) === true && fCommitDir(40, -1500, 72) === true && fCommitDir(40, 100, 72) === null, 'Fable : contresens > 300 dp/s annule');
+  ok(fFollow(-300, 360, true) === -300 && fFollow(-900, 360, true) === -360 && fFollow(500, 360, false) === 48, 'Fable : suivi 1:1, mur 48 dp');
+  ok(fRamp(8, 72) === 0 && fRamp(72, 72) === 1, 'Fable : pastille 0 à 8 dp, 1 au seuil');
+  const s8 = Spring(0, 288, K_COMMIT, 0, true); let t98 = 0, tEnd = 0;
+  for (let t = 1; t <= 600 && !s8.done; t++) { s8.step(1); if (!t98 && s8.x >= 0.98 * 288) t98 = t; tEnd = t; }
+  ok(t98 > 195 && t98 < 215 && s8.x === 288, `Fable : ressort 800 à 98 % vers 205 ms (obtenu ${t98})`);
+  const settleAll = () => { for (let i = 0; i < 700; i++) { if (P.cur.mode === 'error' && !anims.size && !S.busy) act('retry'); tick(16); if (!G && !S.busy && !anims.size && !timers.length && P.cur.mode !== 'error') break; } };
+  let n = 0;
+  for (const screen of ['topic', 'flags']) for (const v of ['cur', 'A', 'B', 'C', 'D', 'FA', 'FB', 'FC']) for (const red of [false, true]) for (const scen of ['mem', 'disk', 'fast', 'slow', 'error']) for (const kind of ['long', 'fling', 'cancel', 'rev']) for (const fwd of [true, false]) {
+    if (red && (v === 'cur' || scen !== 'slow')) continue;
+    Object.assign(S, {screen, variant: v, reduce: red, scen, page: 12, tab: 0, force: true}); reset(); mem.clear(); mem.add(curKey());
+    const fab = v[0] === 'F', req0 = netReq;
+    const from = curKey(), exp = kind === 'cancel' || (kind === 'rev' && fab) ? from : targetKey(fwd), tag = `${screen}/${v}${red ? '/réduit' : ''}/${scen}/${kind}/${fwd ? 'suiv' : 'préc'}`;
+    let maxX = 0, reqDrag = null, sawPrev = false, bandEmpty = false;
+    synth(kind, fwd);
+    for (let i = 0; i < 80 && G; i++) { // pendant le geste : suivi, voisine, requêtes
+      tick(8); if (G) maxX = Math.max(maxX, Math.abs(P.cur.x));
+      if (G && G.captured && Math.abs(P.cur.x) > 40) { if (P.nb.show && P.nb.key !== from) sawPrev = true; else bandEmpty = true; }
+      if (G) reqDrag = netReq - req0;
+    }
+    settleAll(); n++;
+    if (fab) {
+      ok(!reqDrag, tag + ' : aucune requête pendant le geste');
+      ok(!O.fp.show && !O.lg.show && !O.hair && P.cur.cop === 1, tag + ' : pastille, languette ou filet restés affichés');
+      if (exp === from) ok(netReq === req0, tag + ' : un geste annulé ne doit rien demander');
+      if (kind === 'long' || kind === 'rev') ok(HC.arm === 1 && HC.conf === 0 && HC.dis === 0, tag + ` : une seule vibration (arm ${HC.arm}, conf ${HC.conf}, dis ${HC.dis})`);
+      if (kind === 'fling') ok(HC.arm === 0 && HC.conf === 1, tag + ' : lancer court = une confirmation');
+      if (kind === 'long' && !red) {
+        const w = W();
+        if (v === 'FC') ok(maxX === 0, tag + ' : la page ne doit pas bouger');
+        else ok(maxX > 0.45 * w, tag + ` : suivi 1:1 attendu (max ${Math.round(maxX)})`);
+        if (v === 'FB') ok(sawPrev && !bandEmpty, tag + ' : voisine (ou feuille) collée pendant tout le glissé');
+        if (v === 'FA') ok(!sawPrev, tag + ' : A ne compose pas la voisine pendant le glissé');
+        ok(ST && ST.emptyMs === 0 && !ST.back, tag + ' : ni fond seul ni recul après validation');
+        if (v !== 'FC') ok(ST && ST.first <= 20, tag + ` : la cible (ou sa feuille) entre dès la première image (${ST && ST.first})`);
+      }
+    }
+    if (v === 'cur' && kind === 'long') ok(maxX < 0.31 * W() && maxX > 0.29 * W(), tag + ` : actuel, suivi bloqué vers 30 % (max ${Math.round(maxX)})`);
+    if (v === 'cur' && screen === 'flags' && kind === 'long') ok(ST && ST.back, tag + ' : actuel, rebond à contresens attendu');
+    if (v === 'cur' && screen === 'topic' && kind === 'long') ok(ST && Math.abs(ST.vf) < 50 && Math.abs(ST.v1) > 3000 && ST.first >= 190, tag + ` : actuel, saut de vitesse et demande après 200 ms (v ${ST && Math.round(ST.v1)}, 1er rendu ${ST && ST.first})`);
+    ok(curKey() === exp && P.cur.key === exp && P.cur.mode === 'content', tag + ` : attendu ${exp}, obtenu ${curKey()} ${P.cur.key} ${P.cur.mode}`);
+    ok(P.cur.x === 0 && P.cur.op === 1 && !P.nb.show && !S.busy && !anims.size, tag + ' : pas au repos');
+    if (kind !== 'cancel' && !red && scen === 'slow' && v === 'cur' && screen === 'topic') ok(ST && ST.emptyMs > 200, tag + ' : le fond vide actuel devrait apparaître');
+    if (kind !== 'cancel' && !red && scen === 'slow' && (v === 'C' || v === 'D')) ok(ST && ST.emptyMs === 0 && !ST.back, tag + ' : C ne doit ni vider ni reculer');
+  }
+  for (const v of ['cur', 'A', 'B', 'C', 'FA', 'FB', 'FC']) { // murs
+    Object.assign(S, {screen: 'topic', variant: v, reduce: false, page: 40}); reset();
+    let mx = 0, txt = '';
+    synth('long', true); for (let i = 0; i < 70 && G; i++) { tick(8); if (G) mx = Math.max(mx, Math.abs(P.cur.x)); if (O.fp.show) txt = O.fp.text; if (O.lg.show) txt = O.lg.text; }
+    settleAll(); n++;
+    ok(S.page === 40 && P.cur.x === 0 && !S.busy, `mur ${v} : la page 40 doit rester`);
+    if (v === 'FA' || v === 'FB') ok(mx === 48 && txt === 'Dernière page', `mur ${v} : 48 dp et « Dernière page » (${mx}, ${txt})`);
+    if (v === 'FC') ok(mx === 0 && txt === 'Dernière page' && !O.lg.show, `mur FC : languette « Dernière page » (${txt})`);
+  }
+  // Fable B : ce que montre la voisine selon la source ; Fable A/B : feuille nue puis fantômes après la grâce seulement
+  for (const [scen, fwd, want] of [['mem', true, 'content'], ['disk', true, 'content'], ['disk', false, 'bare'], ['slow', true, 'bare'], ['error', false, 'bare']]) {
+    Object.assign(S, {screen: 'topic', variant: 'FB', reduce: false, scen, page: 12, force: true}); reset(); mem.clear(); mem.add('p12');
+    synth('long', fwd); for (let i = 0; i < 40; i++) tick(8); n++;
+    ok(G && P.nb.show && P.nb.mode === want, `FB aperçu ${scen}/${fwd ? 'suiv' : 'préc'} : attendu ${want}, obtenu ${P.nb.mode}`);
+    settleAll();
+  }
+  Object.assign(S, {screen: 'flags', variant: 'FB', reduce: false, scen: 'mem', tab: 3, force: false}); reset();
+  synth('long', true); for (let i = 0; i < 40; i++) tick(8); n++;
+  ok(O.fp.show && O.fp.text === 'Cyan ↺' && P.nb.key === 't0', `FB boucle : pastille ↺ (${O.fp.text})`); settleAll();
+  ok(S.tab === 0, 'FB boucle : dernier onglet vers le premier');
+  for (const v of ['FA', 'FB']) {
+    Object.assign(S, {screen: 'topic', variant: v, reduce: false, scen: 'slow', page: 12, force: true}); reset(); mem.clear(); mem.add('p12');
+    synth('fling', true); const seen = [];
+    for (let i = 0; i < 120; i++) { tick(8); const p = paneOf('p13'); if (p && seen[seen.length - 1] !== p.mode) seen.push(p.mode); if (i === 20) ok(S.page === 13 && netReq > 0, v + ' : titre et demande dès le relâché'); }
+    n++;
+    ok(seen.join('>') === 'bare>skeleton>content', `${v} réseau lent : feuille nue, fantômes après 250 ms, contenu (${seen.join('>')})`);
+    Object.assign(S, {scen: 'disk', page: 12}); reset(); mem.clear(); mem.add('p12'); synth('fling', false); seen.length = 0;
+    for (let i = 0; i < 60; i++) { tick(8); const p = paneOf('p11'); if (p && seen[seen.length - 1] !== p.mode) seen.push(p.mode); }
+    n++;
+    ok(!seen.includes('skeleton') && seen[seen.length - 1] === 'content', `${v} disque : jamais de fantômes (${seen.join('>')})`);
+  }
+  for (const fwd of [true, false]) { // Fable B, Drapeaux : listes locales, voisine réelle dans les deux sens
+    Object.assign(S, {screen: 'flags', variant: 'FB', reduce: false, scen: 'disk', tab: 1, force: true}); reset(); mem.clear(); mem.add('t1');
+    synth('long', fwd); for (let i = 0; i < 40; i++) tick(8); n++;
+    ok(G && P.nb.show && P.nb.mode === 'content' && !O.fp.show, `FB Drapeaux disque ${fwd ? 'suiv' : 'préc'} : voisine réelle sans pastille`); settleAll();
+  }
+  const speeds = [];
+  for (const [v, kind] of [['cur', 'fling'], ['FA', 'fling'], ['FA', 'long'], ['C', 'fling']]) { // vitesse imposée à la page à la première image (16 ms)
+    Object.assign(S, {screen: 'topic', variant: v, reduce: false, scen: 'mem', page: 12, force: false}); reset();
+    synth(kind, true); for (let i = 0; i < 80 && G; i++) tick(8); tick(16); n++;
+    speeds.push(`${v}/${kind} doigt ${Math.round(ST.vf)} -> page ${Math.round(ST.v1)}`);
+    if (v === 'FA') ok(ST.v1 <= 0 && Math.abs(ST.v1) >= 0.75 * Math.abs(ST.vf), `FA ${kind} : pas de temps mort ni de recul au relâché (${Math.round(ST.vf)} -> ${Math.round(ST.v1)})`);
+    settleAll();
+  }
+  // Fable B : page telle que quittée
+  Object.assign(S, {screen: 'topic', variant: 'FB', reduce: false, scen: 'mem', page: 12, force: false}); reset();
+  P.cur.el.scrollTop = 150; const left = P.cur.el.scrollTop;
+  synth('long', true); settleAll(); synth('long', false); for (let i = 0; i < 40; i++) tick(8); n += 2;
+  ok(G && P.nb.key === 'p12' && P.nb.mode === 'content' && P.nb.el.scrollTop === left, `FB : image de la page telle que quittée (${P.nb.el.scrollTop} / ${left})`); settleAll();
+  ok(S.page === 12 && P.cur.el.scrollTop === left, 'FB : arrivée à la position quittée');
+  // Fable C : l'ancienne page reste lisible jusqu'à la suite
+  Object.assign(S, {screen: 'topic', variant: 'FC', reduce: false, scen: 'fast', page: 12, force: true}); reset(); mem.clear(); mem.add('p12');
+  synth('fling', true); for (let i = 0; i < 12; i++) tick(8); n++;
+  ok(S.busy && P.cur.key === 'p12' && P.cur.mode === 'content' && O.hair && S.page === 12, 'FC : ancienne page lisible sous le filet'); settleAll();
+  ok(S.page === 13 && !O.hair, 'FC : arrivée');
+  for (const v of ['FA', 'FB', 'FC']) { // tap sur un onglet, erreur puis Revenir
+    Object.assign(S, {screen: 'flags', variant: v, tab: 0, scen: 'slow', force: true, reduce: false}); reset(); mem.clear(); mem.add('t0'); tapTab(2); settleAll(); n++;
+    ok(S.tab === 2 && P.cur.mode === 'content' && !S.busy && P.cur.x === 0, 'tap onglet ' + v);
+    Object.assign(S, {screen: 'topic', variant: v, page: 12, scen: 'error', force: true}); reset(); mem.clear(); mem.add('p12');
+    synth('long', true); for (let i = 0; i < 100; i++) tick(16); n++;
+    ok(P.cur.mode === 'error' && P.cur.x === 0, v + ' : erreur affichée à la place du contenu'); act('back'); for (let i = 0; i < 100; i++) tick(16);
+    ok(S.page === 12 && P.cur.mode === 'content' && !S.busy, v + ' : Revenir vers la source');
+  }
+  Object.assign(S, {screen: 'flags', variant: 'C', tab: 0, scen: 'slow'}); reset(); tapTab(2); settleAll(); n++;
+  ok(S.tab === 2 && P.cur.mode === 'content' && !S.busy, 'tap onglet C');
+  Object.assign(S, {screen: 'flags', variant: 'B', tab: 0, scen: 'error', force: true}); reset(); mem.clear(); mem.add('t0');
+  synth('long', true); settleAll(); n++;
+  ok(S.tab === 1 && P.cur.mode === 'content', 'erreur puis Réessayer (B)');
+  Object.assign(S, {screen: 'topic', variant: 'C', page: 12, scen: 'error'}); reset(); mem.clear(); mem.add('p12');
+  synth('long', true); for (let i = 0; i < 100; i++) tick(16); n++;
+  ok(P.cur.mode === 'error', 'C : page en erreur'); act('back'); for (let i = 0; i < 100; i++) tick(16);
+  ok(S.page === 12 && P.cur.mode === 'content' && !S.busy, 'C : Revenir vers la source malgré le scénario forcé');
+  Object.assign(S, {screen: 'topic', variant: 'cur', page: 12, scen: $('#scen').value, force: false, reduce: false}); reset();
+  $('#selftest').textContent = (out.length ? 'SELFTEST FAIL\n' + out.slice(0, 30).join('\n') : 'SELFTEST OK') + ` (${n} gestes rejoués)\nVitesses au relâché, dp/s : ${speeds.join(' ; ')}`;
+}
+window.addEventListener('error', e => { $('#selftest').textContent += '\nERREUR JS : ' + e.message; });
+reset();
+if (/selftest/.test(location.search)) selftest();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
