@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polices des titres RF2</title>
+<meta name="claude:search" content="Planche de test de polices pour les titres de vue de l'app Android Redface 2 : treize polices Google Fonts comparées sur une maquette de l'en-tête de la vue Forum, à taille réelle. Des réglages en haut changent la graisse, la taille, l'interlettrage, les minuscules et le thème clair ou sombre. Sorte de spécimen typographique comparatif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Roboto+Flex:wght@100..1000&family=Google+Sans:wght@400..700&family=Google+Sans+Flex:wght@100..1000&family=Manrope:wght@200..800&family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=IBM+Plex+Sans:wght@100..700&family=Space+Grotesk:wght@300..700&family=Geist:wght@100..900&family=Inter+Tight:wght@100..900&family=Bebas+Neue&family=Bpmf+Huninn&display=swap">
+<style>
+/* VOICE work : une planche de choix, calme, dense
+   IDEA un spécimen de fonderie où chaque police est essayée sur le vrai en-tête de l'app
+   PICTURE la grille des en-têtes « Forum » à taille réelle (360 dp), qui change avec les réglages
+   COLOUR blanc ou nuit, encre noire, rouge RF2 #A62C2C pour l'accent et les réglages actifs
+   TYPE Roboto pour la page (la police système de l'app), chaque police seulement sur ses titres
+   LAYOUT titre court, barre de réglages collante, grille de cartes ; une colonne sur téléphone */
+:root{color-scheme:light}
+body{--bg:#ffffff;--ink:#1d1716;--mute:#5b4c4a;--line:#e6dcda;--panel:#f7f2f1;--acc:#a62c2c;--accOn:#ffffff}
+body.dk{color-scheme:dark;--bg:#121010;--ink:#f1e6e4;--mute:#c9b8b5;--line:#3a302e;--panel:#1c1817;--acc:#ffb4ab;--accOn:#561e19}
+*{box-sizing:border-box;min-width:0}
+.seg{display:flex;align-items:center;gap:8px}
+.seg .lb{font-size:15px}
+.seg .tg+.tg{margin-left:-9px;border-top-left-radius:0;border-bottom-left-radius:0}
+.seg .tg:first-of-type{border-top-right-radius:0;border-bottom-right-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1560px;margin:0 auto;padding:0 max(16px,3vw)}
+.head{padding-top:28px;padding-bottom:12px}
+h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.lead{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.rng{display:flex;align-items:center;gap:10px}
+.rng label{font-size:15px;white-space:nowrap}
+.rng output{font-variant-numeric:tabular-nums;font-weight:600;min-width:3.2em}
+input[type=range]{width:150px;accent-color:var(--acc);height:44px}
+.tg{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accOn)}
+.tg:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:36px 28px;padding:28px 0 56px}
+.card{display:flex;flex-direction:column;gap:10px}
+.nm{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.nm h2{margin:0;font-size:18px;font-weight:600}
+.nm .w{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.reco{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--accOn)}
+.meta{margin:0;color:var(--mute);font-size:13px;line-height:1.35}
+.ph{width:100%;max-width:360px;border-radius:22px;overflow:hidden;border:1px solid var(--pl);background:var(--ps);color:var(--po)}
+.ph{--ps:#fff8f7;--po:#231918;--pm:#534341;--pl:#d8c2bf}
+.dark .ph{--ps:#1a1110;--po:#f1dedc;--pm:#d8c2bf;--pl:#534341}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 24px;gap:8px}
+.ico{display:flex;color:var(--pm);flex:none}
+.ico span{width:48px;height:48px;display:grid;place-items:center}
+.row{padding:16px 24px;font:600 16px/24px Roboto,sans-serif}
+.bar{display:flex;align-items:center;gap:4px;height:64px;padding:0 4px;border-top:1px solid var(--pl)}
+.bar span{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.t{margin:0;font-synthesis:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spec{white-space:normal;font-size:24px;line-height:32px}
+.spec2{white-space:normal;font-size:20px;line-height:28px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14px;padding-bottom:40px;max-width:80ch}
+@media(max-width:600px){h1{font-size:28px}input[type=range]{width:120px}.ctl{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap head">
+<h1>Polices des titres de Redface 2</h1>
+<p class="lead">Le titre de la vue Forum essayé dans treize polices, à taille réelle (maquette de 360 dp). Seuls les titres changent ; le reste de l'app reste en Roboto. Les réglages ci-dessous s'appliquent à toutes les cartes.</p>
+</div>
+<div class="ctl">
+<div class="wrap">
+<div class="rng"><label for="w">Graisse</label><input id="w" type="range" min="300" max="900" step="50" value="700"><output id="wo" for="w">700</output></div>
+<div class="rng"><label for="s">Taille</label><input id="s" type="range" min="24" max="36" step="1" value="28"><output id="so" for="s">28 sp</output></div>
+<div class="rng"><label for="l">Interlettrage</label><input id="l" type="range" min="-4" max="2" step="0.5" value="-0.5"><output id="lo" for="l">−0,5 %</output></div>
+<button class="tg" id="low" type="button" aria-pressed="false">Titres en minuscules</button>
+<div class="seg" role="group" aria-label="Thème"><span class="lb">Thème</span><button class="tg" id="thL" type="button" aria-pressed="true">Clair</button><button class="tg" id="thD" type="button" aria-pressed="false">Sombre</button></div>
+<button class="tg" id="rst" type="button">Réinitialiser</button>
+</div>
+</div>
+<main class="wrap">
+<div class="grid" id="grid"></div>
+<p class="foot">La carte « Actuelle » garde le style de dev 0.74.0 (Roboto 400, 28 sp) et ignore les réglages. Chaque police s'arrête à sa graisse maximale : la graisse affichée à côté du nom est celle réellement utilisée. Bebas Neue et Bpmf Huninn n'ont qu'une graisse ; Bebas Neue n'a que des capitales. Couleurs de la maquette approximatives, tirées du rouge de RF2.</p>
+</main>
+<script>
+{
+const F = [
+  {n:'Actuelle : Roboto', f:'Roboto', m:'Police système d’Android, headlineMedium 400, 28 sp', fixed:true, lo:400, hi:400},
+  {n:'Roboto gras', f:'Roboto', m:'Rien à embarquer : graisse et interlettrage seuls', lo:100, hi:900},
+  {n:'Roboto Flex', f:'Roboto Flex', m:'Google Fonts, OFL, variable 100 à 1000', lo:100, hi:1000},
+  {n:'Google Sans', f:'Google Sans', m:'Google Fonts, OFL, variable 400 à 700, celle des apps Google', lo:400, hi:700},
+  {n:'Google Sans Flex', f:'Google Sans Flex', m:'Google Fonts, OFL, variable 100 à 1000', lo:100, hi:1000},
+  {n:'Manrope', f:'Manrope', m:'Google Fonts, OFL, variable 200 à 800', lo:200, hi:800, reco:true},
+  {n:'Poppins', f:'Poppins', m:'Google Fonts, OFL, neuf graisses fixes, de 100 en 100', lo:100, hi:900, step:100},
+  {n:'IBM Plex Sans', f:'IBM Plex Sans', m:'Google Fonts, OFL, variable 100 à 700', lo:100, hi:700},
+  {n:'Space Grotesk', f:'Space Grotesk', m:'Google Fonts, OFL, variable 300 à 700', lo:300, hi:700},
+  {n:'Geist', f:'Geist', m:'Google Fonts, OFL, variable 100 à 900', lo:100, hi:900},
+  {n:'Inter Tight', f:'Inter Tight', m:'Google Fonts, OFL, variable 100 à 900', lo:100, hi:900},
+  {n:'Bebas Neue', f:'Bebas Neue', m:'Google Fonts, OFL, 400 seule, capitales seules', lo:400, hi:400},
+  {n:'Bpmf Huninn', f:'Bpmf Huninn', m:'Google Fonts, 400 seule, arrondie', lo:400, hi:400}
+];
+const DEF = {w:700, s:28, l:-0.5, low:false, drk:false};
+let st = {...DEF};
+try { st = {...DEF, ...JSON.parse(localStorage.getItem('rf2-polices') || '{}')}; } catch (e) {}
+const $ = (id) => document.getElementById(id);
+const grid = $('grid');
+const icRefresh = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+const icMore = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+const icBack = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
+const fmt = (v) => String(v).replace('-', '−').replace('.', ',');
+function weightOf(x) {
+  if (x.fixed) return 400;
+  let w = Math.max(x.lo, Math.min(x.hi, st.w));
+  if (x.step) w = Math.round(w / x.step) * x.step;
+  return w;
+}
+function render() {
+  grid.className = 'grid' + (st.drk ? ' dark' : '');
+  grid.innerHTML = F.map((x) => {
+    const w = weightOf(x);
+    const size = x.fixed ? 28 : st.s;
+    const ls = x.fixed ? 0 : st.l / 100;
+    const tt = st.low && !x.fixed ? 'lowercase' : 'none';
+    const base = `font-family:'${x.f}',Roboto,sans-serif;letter-spacing:${ls}em;text-transform:${tt};`;
+    const big = base + `font-weight:${w};font-size:${size}px;line-height:${Math.round(size * 36 / 28)}px`;
+    const mid = base + `font-weight:${x.fixed ? 500 : w};font-size:22px;line-height:28px`;
+    return `<article class="card">
+<div class="nm"><h2>${x.n}</h2><span class="w">${w}</span>${x.reco ? '<span class="reco">Recommandée</span>' : ''}</div>
+<p class="meta">${x.m}</p>
+<div class="ph">
+<div class="top"><p class="t" style="${big}">Forum</p><div class="ico"><span>${icRefresh}</span><span>${icMore}</span></div></div>
+<div class="row">Hardware</div>
+<div class="row">Hardware - Périphériques</div>
+<div class="bar"><span>${icBack}</span><p class="t" style="${mid}">Réglages</p></div>
+</div>
+<p class="t spec" style="${base}font-weight:${w}">Drapeaux · Messages · Recherche</p>
+<p class="t spec2" style="${base}font-weight:${x.fixed ? 500 : w}">À propos · Éditeur · Préférences · Ça déçoit ?</p>
+</article>`;
+  }).join('');
+  $('w').value = st.w; $('wo').textContent = st.w;
+  $('s').value = st.s; $('so').textContent = st.s + ' sp';
+  $('l').value = st.l; $('lo').textContent = fmt(st.l) + ' %';
+  $('low').setAttribute('aria-pressed', st.low);
+  document.body.classList.toggle('dk', st.drk);
+  $('thL').setAttribute('aria-pressed', !st.drk);
+  $('thD').setAttribute('aria-pressed', st.drk);
+  try { localStorage.setItem('rf2-polices', JSON.stringify(st)); } catch (e) {}
+}
+$('w').addEventListener('input', (e) => { st.w = Number(e.target.value); render(); });
+$('s').addEventListener('input', (e) => { st.s = Number(e.target.value); render(); });
+$('l').addEventListener('input', (e) => { st.l = Number(e.target.value); render(); });
+$('low').addEventListener('click', () => { st.low = !st.low; render(); });
+$('thL').addEventListener('click', () => { st.drk = false; render(); });
+$('thD').addEventListener('click', () => { st.drk = true; render(); });
+$('rst').addEventListener('click', () => { st = {...DEF}; render(); });
+render();
+}
+</script>
+</body>
+</html>
