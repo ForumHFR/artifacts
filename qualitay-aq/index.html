@@ -182,6 +182,9 @@ href="https://github.com/ForumHFR/redface2/issues/1720">ForumHFR/redface2#1720</
 <code>date</code>). Sondes en lecture seule, User-Agent
 <code>Mozilla/5.0 (compatible; rf2-investigation)</code>. Aucune requête
 vers <code>addAlerte.php</code>, pas même GET, HEAD ou OPTIONS.</p>
+<p><strong>Mise à jour du 15/12/2026</strong> : roger21 a répondu. Les
+changements qu'il annonce et leurs conséquences pour RF2 sont au
+<a href="#8-changements-annoncés">§ 8</a>.</p>
 <p>Chaque affirmation porte son niveau de preuve :</p>
 <ul>
 <li><strong>[observé]</strong> : sonde du 13/12/2026 ;</li>
@@ -825,7 +828,9 @@ et valeur de <code>from</code> (« Redface 2 ») pour distinguer le
 trafic.</li>
 <li>Un paramètre <code>cat</code> sur <code>getAlertesByTopic</code>, ou
 un retour de <code>post_url</code> et <code>topic_titre</code>, pour
-lever la collision de numéros. Un format JSON serait un bonus.</li>
+lever la collision de numéros. Un format JSON serait un bonus.
+<strong>Réglé le 15/12</strong> : <code>cat_id</code> annoncé
+obligatoire (<a href="#8-changements-annoncés">§ 8</a>).</li>
 <li>Anti-flood par IP et CGNAT mobile : le seuil leur convient-il ? Qui
 contacter pour une levée de bannissement ?</li>
 <li>Publication des dumps (pseudos, commentaires, hash d'IP) : à
@@ -861,6 +866,47 @@ alertes restent sur l'ancien numéro. Le topic des userscripts semble
 exister sous cat 13/116015 et cat 10/148758 (le README de roger21 pointe
 vers le second) ; ce n'est pas vérifié.</li>
 </ul>
+<h2 id="8-changements-annoncés">8. Changements annoncés (15/12/2026)</h2>
+<p>roger21 a décrit les points d'accès et ses projets. Rien n'est encore
+codé : aucun commit dans <code>roger21/toyo</code>, dossier
+<code>aq/</code>, depuis le 12/12/2026.</p>
+<h3 id="annoncé">Annoncé</h3>
+<ul>
+<li><code>cat_id</code> deviendra obligatoire sur
+<code>addAlerte.php</code> et <code>getAlertesByTopic.php</code>.
+Aujourd'hui il est ignoré [observé le 15/12 : réponses identiques sans
+<code>cat_id</code>, avec <code>cat_id=13</code> et avec
+<code>cat_id=999</code>].</li>
+<li>Création refusée dans la catégorie Achats &amp; Ventes.</li>
+<li><code>pseudo</code> devra exister et ne pas être l'auteur du
+post.</li>
+<li>Plussoiement ou rattachement d'un post : avec
+<code>alerte_qualitay_id</code>, les champs <code>nom</code>,
+<code>cat_id</code> et <code>topic_id</code> deviendront
+facultatifs.</li>
+<li><code>topic_titre</code> et <code>post_url</code> seront
+supprimés.</li>
+<li>Sans <code>commentaire</code>, le service met généralement « post de
+&lt;auteur du post&gt; ».</li>
+<li>Réponse de <code>addAlerte.php</code> : un texte avec un code,
+défini par les <code>CODE_*</code> de
+<code>aq/config/alerteQualitay.config.php</code>.</li>
+</ul>
+<h3 id="conséquences-pour-rf2">Conséquences pour RF2</h3>
+<ul>
+<li>Envoyer <code>cat_id</code> dès le premier lot, en lecture comme en
+écriture : sans effet aujourd'hui, prêt pour le changement.</li>
+<li>Masquer « Alerter » sur ses propres posts et dans la catégorie
+Achats &amp; Ventes.</li>
+<li>Envoyer <code>topic_titre</code> et <code>post_url</code> tant
+qu'ils existent, sans dépendre de leur présence.</li>
+<li>Traduire les codes de réponse d'après les <code>CODE_*</code> du
+dépôt.</li>
+</ul>
+<h3 id="toujours-ouvert">Toujours ouvert</h3>
+<p>Les questions 1, 2, 3, 5, 6, 7 et 8 du § 7 : accord pour une app,
+débit et cache, User-Agent et <code>from</code>, anti-flood et CGNAT,
+clé des hash d'IP, suppressions, pérennité de l'URL.</p>
 <h2 id="sources-publiques">Sources publiques</h2>
 <ul>
 <li>Userscript : <a
