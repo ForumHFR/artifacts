@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vue Lecture à régler</title>
+<meta name="claude:search" content="Prototype interactif de la vue de lecture d'un forum sur Android. Deux téléphones côte à côte, l'affichage d'aujourd'hui et le réglage en cours : avatar, marges, tailles de texte, place des boutons et du compteur de citations. Préréglages, mesures en direct et bouton pour copier ses choix.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#3b3c41;color:#fff;font:400 16px/1.55 Roboto,system-ui,sans-serif}
+.band{padding-block:clamp(22px,3vw,44px);padding-inline:max(3vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+.red{background:#c62828}.deep{background:#2a2b2f}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0 0 12px;font-weight:700}
+h3{font-size:17px;margin:0 0 8px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffd180;outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 13px;border:1px solid #8d8e95;background:transparent;border-radius:8px;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#1b1b1b;border-color:#fff;font-weight:500}
+.work{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+.stage{position:sticky;top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px;justify-items:center;align-items:start}
+.pick{display:none}
+figure{margin:0;width:100%;display:grid;justify-items:center}
+figcaption{font-weight:500;margin-bottom:8px;justify-self:start}
+.ph{border:6px solid #0c0c0d;border-radius:30px;overflow:hidden;background:var(--bg);color:var(--t);height:min(760px,calc(100vh - 70px))}
+.scr{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.tb{display:flex;gap:14px;align-items:center;padding:14px 16px;background:#c62828;color:#fff;font-size:17px;font-weight:500;position:sticky;top:0;z-index:1}
+.tb span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tb small{font-size:13px;font-weight:400}
+.ctl section{border-top:1px solid #6b6c73;padding:14px 0 8px}
+.c{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-size:15px}
+.c.col{display:block;margin-bottom:12px}.c.col>span{display:block;margin-bottom:6px}
+.c small{display:block;font-size:13px;color:#cfd0d6;line-height:1.35}
+.st{display:flex;align-items:center;flex:none}
+.st button{width:44px;height:44px;border:1px solid #8d8e95;border-radius:50%;background:none;font-size:20px;line-height:1}
+.st output{width:58px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.sw{width:100%;border:0;background:none;padding:0;text-align:start}
+.sw i{flex:none;width:50px;height:30px;border-radius:15px;border:2px solid #8d8e95;position:relative}
+.sw i::after{content:"";position:absolute;inset:5px auto 5px 5px;width:16px;border-radius:50%;background:#b9bac0}
+.sw[aria-checked=true] i{background:#fff;border-color:#fff}
+.sw[aria-checked=true] i::after{inset:3px 3px 3px auto;width:20px;background:#1b1b1b}
+/* messages */
+.post{overflow:hidden;color:var(--t);background:var(--card)}
+.post header{background:var(--band);color:var(--on)}
+.hl{display:flex;align-items:center}
+.ab{width:48px;height:48px;flex:none;display:grid;place-items:center}.ab svg{display:block;border-radius:6px}
+.id{flex:1}.id>div{display:flex;gap:6px;align-items:center}
+.ps{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.role{flex:none;border:1px solid var(--line);border-radius:8px;background:var(--band);padding:1px 6px}
+.dt{display:block;overflow:hidden;white-space:nowrap;color:var(--sub)}
+.ic{width:48px;height:48px;flex:none;display:grid;place-items:center}.ic svg{width:24px;height:24px;fill:currentColor}
+.act{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.tx{min-height:48px;display:grid;place-items:center;padding:0 12px;font-weight:500}
+.bl{display:grid;gap:8px}
+.q{background:var(--high);border-inline-start:4px solid var(--p);border-radius:8px;padding:12px;display:grid;gap:8px}
+.q b{color:var(--p)}
+.pill{display:inline-block;background:var(--top);color:var(--s);border-radius:8px;padding:2px 8px;white-space:nowrap}
+.ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.nf{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--s)}
+.nf svg{width:13px;height:13px;vertical-align:-2px;fill:currentColor}
+.fa{color:var(--p);margin-inline-start:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:9px 10px 9px 0;border-bottom:1px solid #6b6c73;vertical-align:top}th{font-weight:500}
+td.g{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}
+.smp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;border-bottom:1px solid #55565c;padding:9px 0}
+.smp small{font-size:13px;color:#cfd0d6;white-space:nowrap}
+ul,ol{margin:0;padding-inline-start:22px}li{margin-bottom:9px;max-width:72ch}
+.go{min-height:48px;padding:10px 20px;border:0;border-radius:8px;background:#fff;color:#1b1b1b;font-weight:500}
+#out{white-space:pre-wrap;margin-top:12px;font-size:15px}
+@media(max-width:1060px){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .stage{order:-1;top:0;z-index:5;background:#3b3c41;padding-block:8px 12px;grid-template-columns:minmax(0,1fr);margin-inline:calc(-1*max(3vw,16px));box-shadow:0 8px 14px #0005}
+ .pick{display:flex;justify-content:center}.stage figcaption{display:none}
+ .stage figure:not(.show){display:none}
+ .ph{height:46vh;border-width:3px;border-radius:16px}
+}
+</style></head>
+<body>
+<div class="band"><div class="in">
+<h1>Vue Lecture à régler</h1>
+<p>Commencez par « Votre téléphone », pour que l'écran « Aujourd'hui » ressemble au vôtre. Choisissez ensuite un point de départ et ajustez. Couleurs et valeurs d'aujourd'hui viennent du code de l'app, accent Rose ; pseudos et messages sont inventés.</p>
+<div class="c col"><span>Point de départ</span><div class="seg" id="pre"></div></div>
+<div class="work">
+<div class="ctl" id="ctl"></div>
+<div class="stage">
+<div class="seg pick" id="pick"></div>
+<figure id="fa"><figcaption>Aujourd'hui</figcaption><div class="ph" id="pa"><div class="scr" id="sa"></div></div></figure>
+<figure id="fb" class="show"><figcaption id="capb">Réglage en cours</figcaption><div class="ph" id="pb"><div class="scr" id="sb"></div></div></figure>
+</div>
+</div>
+</div></div>
+
+<div class="band deep"><div class="in two">
+<div><h2>Ce que ça change</h2>
+<table><thead><tr><th>Mesure</th><th>Aujourd'hui</th><th>Réglage</th></tr></thead><tbody id="num"></tbody></table></div>
+<div><h2>Ce qui fixe les limites</h2>
+<ul>
+<li><b>Le bandeau ne descend pas sous 48 dp.</b> L'avatar et le menu ⋯ gardent une zone tactile de 48 dp. Réduire l'avatar seul ne fait donc rien gagner en hauteur : c'est la marge du bandeau qui compte.</li>
+<li><b>L'avatar n'est pas aligné sur le texte.</b> Il commence 4 dp plus à droite, à cause de cette zone tactile. L'écart réel entre avatar et pseudo est de 16 dp, pas de 12.</li>
+<li><b>Les boutons du bas coûtent une ligne de 48 dp par message</b>, mais laissent plus de place au pseudo et à la date. En haut, c'est l'inverse.</li>
+<li><b>Les MP partagent cet en-tête</b> : ils changeront en même temps.</li>
+</ul></div>
+</div></div>
+
+<div class="band"><div class="in">
+<h2>Trois tailles de texte au lieu de cinq styles</h2>
+<div class="two">
+<div><h3>Aujourd'hui</h3><div id="t1"></div></div>
+<div><h3>Proposé</h3><div id="t2"></div>
+<p style="margin-top:12px;font-size:15px">Mêmes tailles que la proposition pour la liste des Drapeaux (#1885). Le réglage de police de l'app et celui d'Android les agrandissent toutes ensemble.</p></div>
+</div>
+</div></div>
+
+<div class="band red"><div class="in two">
+<div><h2>À trancher</h2>
+<ol>
+<li><b>Affichage par défaut.</b> Mon conseil : « Proposé ». Toute la largeur pour le pseudo et la date complète, le menu seul en haut, les actions en bas. C'est le plus proche de votre vision dans #1793.</li>
+<li><b>Ce qu'on offre en réglages.</b> Mon conseil : trois dispositions toutes prêtes (Proposé, Compact, Minimal), et « Personnaliser » pour ceux qui veulent tout régler.</li>
+<li><b>« Cité x fois ».</b> Mon conseil : en bas par défaut, avec « édité à » à côté, et le choix de le remettre en haut. Quatre avis sur six demandaient ce choix.</li>
+<li><b>Masquer les avatars.</b> Mon conseil : oui, en option. Cela gagne de la largeur pour le pseudo, pas de hauteur.</li>
+</ol>
+<button class="go" id="copy">Copier mes choix</button><div id="out" role="status"></div></div>
+<div><h2>Pour la suite</h2>
+<ul>
+<li><b>Bouton de citation unique</b> (appui long pour ajouter à la sélection) : option à part, après la refonte.</li>
+<li><b>Barre d'actions personnalisable</b> : après aussi, si les trois dispositions ne suffisent pas.</li>
+<li><b>« Citer » avec du texte sélectionné</b> : à vérifier sur appareil avant d'en parler.</li>
+<li><b>Secondes de la date</b> : elles partent déjà quand la place manque. Rien à ajouter, sauf demande.</li>
+<li><b>Interligne avec un smiley</b> : se corrige dans #1830, sans attendre la refonte.</li>
+</ul></div>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const TH={dark:{bg:'#1A1111',card:'#271D1D',high:'#322727',top:'#3D3131',t:'#F0DEDC',s:'#D7C1BF',p:'#FFB3B1',op:'#561D20',band:'#5C3F3E',on:'#FFDAD9',line:'#534342'},amoled:{bg:'#000000',card:'#0B0909',high:'#130F0F',top:'#1B1616',t:'#F0DEDC',s:'#D7C1BF',p:'#FFB3B1',op:'#561D20',band:'#5C3F3E',on:'#FFDAD9',line:'#4A3A3A'},light:{bg:'#FFF8F7',card:'#FCEBEA',high:'#F6E5E4',top:'#F1DFDE',t:'#231919',s:'#534342',p:'#8E1D24',op:'#FFFFFF',band:'#FFDAD9',on:'#2C1515',line:'#D7C1BF'}};
+const I={quote:'M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z',add:'M120-160v-600q0-33 23.5-56.5T200-840h480q33 0 56.5 23.5T760-760v203q-20-3-40-3t-40 3v-203H200v400h283q-3 20-3 40t3 40H240L120-160Zm160-440h320v-80H280v80Zm0 160h200v-80H280v80Zm400 280v-120H560v-80h120v-120h80v120h120v80H760v120h-80Z',edit:'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.500-17t30.500-6q16 0 31 6t26 18l55 56q12 11 17.500 26t5.500 30q0 16-5.500 30.500T817-647L290-120H120Zm640-584-56-56 56 56Z'};
+const svg=k=>`<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const AV=[['#2f6f73','#f2c14e','<circle cx="20" cy="16" r="7"/><path d="M6 40c1-11 7-16 14-16s13 5 14 16z"/>'],['#7a3b69','#f7b2ad','<path d="M4 34 15 14l7 11 5-7 9 16z"/><circle cx="29" cy="10" r="4"/>'],['#23395b','#b9e3c6','<path d="M8 10h24v14H20l-8 8v-8H8z"/>'],['#8a4b08','#fde2a7','<path d="M20 5l4 11h12l-10 7 4 12-10-7-10 7 4-12-10-7h12z"/>']];
+const av=(i,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${AV[i][0]}"/><g fill="${AV[i][1]}">${AV[i][2]}</g></svg>`;
+const MSG=[
+ {n:'marmite',d:'01/01 16:52:08',c:3,b:['Le sac de 45 litres suffit pour deux nuits si la tente est légère. Au-delà, je prends le 60, surtout à cause de la nourriture.','Pensez à essayer le dos en magasin avec du poids dedans, ça change tout.']},
+ {n:'Le Randonneur du dimanche',r:'Modérateur',d:'01/01 17:03:41',b:['Même avis.']},
+ {n:'boussole',d:'01/01 17:10:22',e:'17:14',me:1,c:1,q:['marmite','Au-delà, je prends le 60, surtout à cause de la nourriture.'],b:['Et pour trois nuits en refuge, sans tente ni réchaud ? J\'hésite à rester sur mon 38 litres.']},
+ {n:'perceuse_38',d:'31/12 21:20:57',c:12,b:['Avec un 38 litres, on tient une semaine en refuge : deux tenues, une trousse, un drap de sac. Le reste ne sert à rien et se sent dans les montées.']}];
+let env={w:360,dens:'comfort',size:'M',zoom:1,flat:false,vif:false,theme:'dark',place:'bottom',fmt:'text'};
+const today=()=>{const k=env.dens==='compact';return{av:40,al:false,gap:16,hv:k?4:6,bt:k?6:10,bb:k?5:8,gut:k?10:12,pg:8,mn:k?48:60,fs:14,lh:20,ls:.25,pn:14,pw:600,pl:.1,mt:12,mw:500,ml:.5,ct:11,place:env.place,fmt:env.fmt,info:'head',now:true}};
+const P={
+ prop:['Proposé',{av:40,al:true,gap:10,hv:2,bt:8,bb:8,gut:12,pg:8,mn:0,fs:14,lh:20,ls:0,pn:15,pw:500,pl:0,mt:12,mw:400,ml:0,ct:12,place:'bottom',fmt:'icons',info:'foot'}],
+ comp:['Compact',{av:32,al:true,gap:8,hv:0,bt:6,bb:6,gut:10,pg:6,mn:0,fs:14,lh:19,ls:0,pn:15,pw:500,pl:0,mt:12,mw:400,ml:0,ct:12,place:'top',fmt:'icons',info:'foot'}],
+ mini:['Minimal',{av:0,al:true,gap:8,hv:0,bt:4,bb:8,gut:10,pg:4,mn:0,fs:14,lh:19,ls:0,pn:15,pw:500,pl:0,mt:12,mw:400,ml:0,ct:12,place:'menu',fmt:'icons',info:'foot'}],
+ rf1:['Comme Redface 1',{av:32,al:true,gap:8,hv:0,bt:8,bb:18,gut:8,pg:0,mn:0,fs:12,lh:14,ls:0,pn:16,pw:400,pl:0,mt:13.4,mw:300,ml:0,ct:12,place:'top',fmt:'icons',info:'foot',flat:true}]};
+const P0=()=>({now:['Aujourd\'hui',today()],...P});
+let cfg={...P.prop[1]},name='prop',shown='b';
+try{const s=JSON.parse(localStorage.lecture1793||'null');if(s){Object.assign(env,s.env);cfg={...cfg,...s.cfg};name=s.name}}catch{}
+const data=window.claude?.hot?.data;if(data?.env){env=data.env;cfg=data.cfg;name=data.name}
+window.claude?.hot?.snapshot?.(()=>({env,cfg,name}));
+const K=()=>({S:.9,M:1,L:1.15}[env.size]*env.zoom);
+const acts=(m,c,inHead)=>{const L=[['edit','Modifier'],['add','+ Citer'],['quote','Citer']].slice(m.me?0:1);return L.map(([k,l])=>c.fmt==='icons'?`<span class="ic">${svg(k)}</span>`:`<span class="tx" style="font-size:${14*K()}px">${l}</span>`).join('')};
+function post(m,i,c){
+ const k=K(),flat=c.flat||env.flat,cardW=env.w-(flat?0:16),inner=cardW-2*c.gut,count=m.me?3:2;
+ const top=c.place==='top'||c.place==='both',bot=c.place==='bottom'||c.place==='both',half=c.av?(48-c.av)/2:0;
+ const inline=top&&c.fmt==='icons'&&inner>=(c.av?60:0)+96+48*count;
+ const F=(s,w,l,h)=>`font-size:${s*k}px;font-weight:${w};letter-spacing:${l*env.zoom}px;line-height:${h*k}px`;
+ const meta=F(c.mt,c.mw,c.ml,16),small=F(c.ct,c.now?500:c.mw,c.ml,16);
+ const cited=m.c?`<span class="pill" style="${small}">cité ${m.c} fois</span>`:'',ed=m.e?`<span style="${small}">${svg('edit')} édité à ${m.e}</span>`:'';
+ let h=`<article class="post" style="${flat?`background:none;border-bottom:1px solid var(--line)`:`border-radius:12px;margin:0 8px ${c.pg}px`}"><header style="padding:${c.hv}px ${c.gut}px"><div class="hl">`;
+ if(c.av)h+=`<span class="ab" style="margin-inline-start:${c.al?-half:0}px">${av(i,c.av)}</span>`;
+ h+=`<div class="id" style="margin-inline-start:${c.av?c.gap-half:0}px"><div><span class="ps" style="${F(c.pn,c.pw,c.pl,20)}">${m.n}</span>${m.r?`<span class="role" style="${F(11,500,.5,16)}">${m.r}</span>`:''}</div><span class="dt" data-d="${m.d}" data-e="${c.info==='head'&&m.e?1:''}" style="${meta}"></span></div>`;
+ h+=(inline?acts(m,c,1):'')+`<span class="ic" style="font:700 ${16*k}px Roboto;${c.al?'margin-inline-end:-10px':''}">⋯</span></div>`;
+ if(top&&!inline)h+=`<div class="act">${acts(m,c,1)}</div>`;
+ h+='</header>';
+ if(c.info==='head'&&m.c)h+=`<div style="padding:6px ${c.gut}px 2px;display:flex">${cited}</div>`;
+ const info=c.info==='foot'&&(m.c||m.e),foot=bot||info,body=F(c.fs,400,c.ls,c.lh);
+ h+=`<div style="padding:${c.bt}px ${c.gut}px ${foot?0:c.bb}px;min-height:${foot?0:c.mn}px;${body}"><div class="bl">`+(m.q?`<div class="q"><b style="${F(12,c.now?500:c.mw,c.ml,16)}">Citation de ${m.q[0]}</b><span>${m.q[1]}</span></div>`:'')+m.b.map(t=>`<span>${t}</span>`).join('')+'</div></div>';
+ if(foot)h+=`<div class="ft" style="padding:${bot?0:6}px ${c.gut}px ${bot?0:c.bb}px"><div class="nf">${info?cited+ed:''}</div>${bot?`<div class="act fa" style="${c.al&&c.fmt==='icons'?'margin-inline-end:-12px':''}">${acts(m,c,0)}</div>`:''}</div>`;
+ return h+'</article>';
+}
+function draw(side,c){
+ const t=TH[env.theme],ph=$('p'+side),s=$('s'+side),y=s.scrollTop;
+ const v={...t,...(env.vif?{band:t.p,on:t.op,sub:t.op}:{sub:t.s})};
+ for(const k in v)ph.style.setProperty('--'+k,v[k]);
+ const flat=c.flat||env.flat;
+ ph.style.width=env.w+2*ph.clientLeft+'px';ph.style.zoom=1;
+ const room=ph.parentElement.clientWidth,full=env.w+2*ph.clientLeft,z=room?Math.min(1,room/full):1;ph.style.zoom=z;
+ s.innerHTML=`<div class="tb"><span>Choisir un sac de randonnée</span><small>12 / 48</small></div><div style="padding:16px 0 40px${flat?';padding-top:0':''}">`+MSG.map((m,i)=>post(m,i,c)).join('')+'</div>';
+ // la date cède des morceaux quand la place manque, comme dans l'app
+ s.querySelectorAll('.dt').forEach(e=>{const d=e.dataset.d,x=e.dataset.e;for(const o of [d+(x?' · édité':''),d+(x?' ✎':''),d.slice(0,-3)+(x?' ✎':''),d.slice(0,-3),d.slice(0,5)]){e.textContent=o;if(e.scrollWidth<=e.clientWidth)break}});
+ s.scrollTop=y;
+ const r=ph.getBoundingClientRect().width/full||1,hh=e=>e.getBoundingClientRect().height/r,ps=[...s.querySelectorAll('.post')],gap=flat?0:c.pg;
+ const tot=ps.reduce((a,e)=>a+hh(e)+gap,0),txt=ps.reduce((a,e)=>a+hh(e.querySelector('.bl')),0);
+ const cv=draw.cv??=document.createElement('canvas').getContext('2d'),spl=MSG.flatMap(m=>m.b).join(' ');cv.font=`400 ${c.fs*K()}px Roboto`;
+ const cw=cv.measureText(spl).width/spl.length+c.ls*env.zoom,pw=ps[1].querySelector('.id');
+ return ps.length&&room?{band:hh(ps[0].querySelector('header')),out:(tot-txt)/4,ch:Math.floor((env.w-(flat?0:16)-2*c.gut)/cw),tot,id:pw.getBoundingClientRect().width/r}:null;
+}
+const seg=(l,k,o,list,n='')=>`<div class="c col"><span>${l}${n?`<small>${n}</small>`:''}</span><div class="seg">${list.map(([v,t])=>`<button data-o="${o}" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${(o==='env'?env:cfg)[k]===v}">${t}</button>`).join('')}</div></div>`;
+const step=(l,k,a,b,d=1,u='dp',n='')=>`<div class="c"><span>${l}${n?`<small>${n}</small>`:''}</span><span class="st"><button data-s="${-d}" data-k="${k}" data-a="${a}" data-b="${b}" aria-label="${l} : moins">−</button><output>${String(cfg[k]).replace('.',',')} ${u}</output><button data-s="${d}" data-k="${k}" data-a="${a}" data-b="${b}" aria-label="${l} : plus">+</button></span></div>`;
+const PL=[['bottom','En bas'],['top','En haut'],['both','Les deux']];
+function controls(){
+ $('pre').innerHTML=Object.entries(P0()).map(([k,[l]])=>`<button data-p="${k}" aria-pressed="${name===k}">${l}</button>`).join('');
+ $('pick').innerHTML=[['a','Aujourd\'hui'],['b','Réglage']].map(([k,l])=>`<button data-side="${k}" aria-pressed="${shown===k}">${l}</button>`).join('');
+ $('ctl').innerHTML=`<section><h3>Votre téléphone</h3>`+seg('Largeur d\'écran','w','env',[[360,'360 dp'],[393,'393 dp'],[412,'412 dp']])+seg('Thème','theme','env',[['dark','Sombre'],['amoled','AMOLED'],['light','Clair']])+seg('Densité','dens','env',[['comfort','Confort'],['compact','Compact']])+seg('Taille de police','size','env',[['S','Petite'],['M','Moyenne'],['L','Grande']])+seg('Police d\'Android','zoom','env',[[1,'Normale'],[1.15,'× 1,15'],[1.3,'× 1,3']])+seg('Messages','flat','env',[[false,'Cartes'],[true,'Pleine largeur']])+seg('En-tête','vif','env',[[false,'Discret'],[true,'Vif']])+seg('Boutons aujourd\'hui','place','env',PL)+seg('Style des boutons aujourd\'hui','fmt','env',[['text','Texte'],['icons','Icônes']])+`</section><section><h3>En-tête du message</h3>`+seg('Avatar','av','cfg',[[0,'Masqué'],[32,'32'],[36,'36'],[40,'40'],[48,'48']])+(cfg.av?step('Écart avatar et pseudo','gap',6,20):'')+step('Marge haut et bas','hv',0,10)+(cfg.av?`<button class="c sw" role="switch" data-t="al" aria-checked="${cfg.al}"><span>Aligner l'avatar sur le texte</span><i></i></button>`:'')+`</section><section><h3>Texte du message</h3>`+step('Marge au-dessus','bt',2,16)+step('Marge en dessous','bb',2,20,1,'dp','Sans rangée de boutons en bas')+step('Marge des côtés','gut',6,20)+step('Espace entre les cartes','pg',0,16)+step('Taille du texte','fs',12,18,1,'sp')+step('Interligne','lh',14,28,1,'sp')+step('Espacement des lettres','ls',0,.5,.05,'sp')+step('Taille du pseudo','pn',13,18,1,'sp')+step('Taille de la date','mt',10,14,1,'sp')+`</section><section><h3>Boutons et compteur</h3>`+seg('Citer, + Citer, Modifier','place','cfg',[...PL,['menu','Dans ⋯']])+seg('Style','fmt','cfg',[['icons','Icônes'],['text','Texte']])+seg('« Cité x fois » et « édité »','info','cfg',[['foot','En bas'],['head','En haut']])+`</section>`;
+}
+const f=n=>String(Math.round(n)).replace('.',',');
+function all(ui=true){
+ if(ui)controls();
+ const a=draw('a',today()),b=draw('b',cfg);
+ $('capb').textContent='Réglage en cours : '+(P0()[name]?.[0]??'personnalisé');
+ all.m=a&&b?[a,b]:measure();
+ const [x,y]=all.m;
+ $('num').innerHTML=[['Hauteur du bandeau',f(x.band)+' dp',f(y.band)+' dp'],['Hauteur hors texte, par message',f(x.out)+' dp',f(y.out)+' dp'],['Caractères par ligne','environ '+x.ch,'environ '+y.ch],['Hauteur des quatre messages',f(x.tot)+' dp',f(y.tot)+' dp'+(f(y.tot)===f(x.tot)?'':` (${y.tot<x.tot?'−':'+'}${f(Math.abs(1-y.tot/x.tot)*100)} %)`)],['Largeur pour pseudo et mention',f(x.id)+' dp',f(y.id)+' dp']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="g">${r[2]}</td></tr>`).join('');
+ try{localStorage.lecture1793=JSON.stringify({env,cfg,name})}catch{}
+}
+// petit écran : un seul téléphone visible, l'autre est montré le temps de la mesure
+function measure(){const F=['fa','fb'].map($);F.forEach(e=>{e.style.cssText='display:grid'});const r=[draw('a',today()),draw('b',cfg)];F.forEach(e=>{e.style.cssText=''});return r}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.p){name=d.p;cfg={...P0()[d.p][1]};all()}
+ else if(d.side){shown=d.side;$('fa').classList.toggle('show',shown==='a');$('fb').classList.toggle('show',shown==='b');all()}
+ else if(d.o){(d.o==='env'?env:cfg)[d.k]=JSON.parse(d.v);if(d.o==='cfg')name='';else if(name==='now')cfg=today();keep(b)}
+ else if(d.s){cfg[d.k]=Math.round(Math.max(+d.a,Math.min(+d.b,cfg[d.k]+ +d.s))*100)/100;name='';keep(b)}
+ else if(d.t){cfg[d.t]=!cfg[d.t];name='';keep(b)}
+});
+function keep(b){const s=Object.entries(b.dataset).map(([k,v])=>`[data-${k}='${v}']`).join('');all();document.querySelector('#ctl button'+s)?.focus({preventScroll:true})}
+const txt=()=>{const n={top:'en haut',bottom:'en bas',both:'les deux',menu:'dans le menu'},c=cfg,v=x=>String(x).replace('.',',');return `Vue Lecture (#1793) : ${P0()[name]?.[0]??'personnalisé'}
+Mon téléphone : ${env.w} dp, ${env.theme}, densité ${env.dens}, police ${env.size}, Android × ${v(env.zoom)}, ${env.flat?'pleine largeur':'cartes'}, en-tête ${env.vif?'vif':'discret'}, boutons ${n[env.place]} (${env.fmt==='icons'?'icônes':'texte'})
+En-tête : avatar ${c.av||'masqué'}, écart ${c.gap}, marge ${c.hv}, aligné ${c.al?'oui':'non'}
+Message : haut ${c.bt}, bas ${c.bb}, côtés ${c.gut}, entre cartes ${c.pg}
+Texte : ${v(c.fs)} sp, interligne ${c.lh}, lettres ${v(c.ls)}, pseudo ${v(c.pn)}, date ${v(c.mt)}
+Boutons ${n[c.place]} (${c.fmt==='icons'?'icônes':'texte'}), « Cité x fois » ${c.info==='foot'?'en bas':'en haut'}`};
+$('copy').onclick=async()=>{const t=txt();try{await navigator.clipboard.writeText(t);$('out').textContent='Copié :\n'+t}catch{$('out').textContent='À copier :\n'+t}};
+const smp=(id,L)=>$(id).innerHTML=L.map(([t,s,w,l,u])=>`<div class="smp"><span style="font-size:${s}px;font-weight:${w};letter-spacing:${l}px">${t}</span><small>${u}</small></div>`).join('');
+smp('t1',[['Le Randonneur du dimanche',14,600,.1,'14 sp, 600 · pseudo'],['Le sac de 45 litres suffit',14,400,.25,'14 sp, 400 · message'],['01/01 17:03:41',12,500,.5,'12 sp, 500 · date, citation'],['Citation masquée',12,400,.4,'12 sp, 400 · textes d\'aide'],['cité 3 fois',11,500,.5,'11 sp, 500 · compteur, mention']]);
+smp('t2',[['Le Randonneur du dimanche',15,500,0,'15 sp, 500 · pseudo'],['Le sac de 45 litres suffit',14,400,0,'14 sp, 400 · message'],['01/01 17:03:41 · cité 3 fois · édité à 17:14',12,400,0,'12 sp, 400 · tout le reste']]);
+all();document.fonts?.ready.then(()=>all(false));
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>all(false),150)});
+}
+</script>
+</body></html>

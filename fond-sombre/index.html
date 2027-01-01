@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fond sombre au choix</title>
+<meta name="claude:search" content="Prototype interactif d'un réglage de fond sombre pour une application Android de forum : curseur du noir au gris, valeur hexadécimale, teinte en option, contrastes calculés en direct. Compare aussi quatre styles de texte pour une liste de sujets. Deux téléphones simulés sur fond gris.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#3b3c41;color:#fff;font:400 16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,48px);padding-inline:max(4vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+.red{background:#c62828}.deep{background:#2a2b2f}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.15;margin:0 0 12px;font-weight:700}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffd180;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:20px}
+.grp>span{display:block;font-size:14px;margin-bottom:6px;color:#e4e4e8}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 14px;border:1px solid #8d8e95;background:transparent;border-radius:8px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#1b1b1b;border-color:#fff;font-weight:500}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:24px;justify-items:center}
+figure{margin:0;width:100%;max-width:372px}
+figcaption{font-size:15px;margin-bottom:8px;font-weight:500}
+.ph{border:6px solid #0c0c0d;border-radius:34px;overflow:hidden;background:var(--bg);color:var(--t);height:690px;display:flex;flex-direction:column}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.top{display:flex;align-items:center;gap:14px;padding:16px 16px 12px;font-size:20px;background:var(--bg)}
+.top small{margin-inline-start:auto;font-size:13px;color:var(--s)}
+.stick{position:sticky;top:0;background:var(--bg);padding:0 12px 12px;z-index:1}
+.pv{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.set{padding:6px 16px 24px}
+.set h4{font-size:16px;font-weight:500;margin:14px 0 2px}
+.set small{display:block;font-size:13px;line-height:1.4;color:var(--s)}
+.ch{display:flex;gap:6px;margin:10px 0}
+.ch button{flex:1;min-height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;font-size:13px;line-height:1.2;display:grid;place-items:center;gap:3px}
+.ch i{width:18px;height:18px;border-radius:50%;border:1px solid #8d8e95}
+.ch button[aria-pressed=true]{border:2px solid var(--p);font-weight:500}
+.sl{display:flex;align-items:center;gap:4px}
+.sl button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--top);font-size:22px;line-height:1;cursor:pointer}
+input[type=range]{flex:1;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;border:1px solid #8d8e95;background:linear-gradient(90deg,#000,#222)}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;border:1px solid #8d8e95;background:linear-gradient(90deg,#000,#222)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:38px;margin-top:-12px;border-radius:3px;background:var(--p)}
+input[type=range]::-moz-range-thumb{width:6px;height:38px;border:0;border-radius:3px;background:var(--p)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--s);padding-inline:48px}
+.val{display:flex;gap:10px;align-items:center;margin:12px 0 2px}
+.val label{font-size:14px}
+.val input{width:118px;height:48px;padding:0 12px;border:1px solid #8d8e95;border-radius:6px;background:transparent;font-size:16px}
+.val b{width:30px;height:30px;border-radius:50%;border:1px solid #8d8e95;background:var(--bg)}
+.msg{min-height:19px;font-size:13px;color:var(--p)}
+.sw{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;min-height:56px;padding:8px 0;border:0;background:none;text-align:start;cursor:pointer}
+.sw i{flex:none;width:50px;height:30px;border-radius:15px;border:2px solid #8d8e95;position:relative}
+.sw i::after{content:"";position:absolute;inset:5px auto 5px 5px;width:16px;border-radius:50%;background:#b9bac0}
+.sw[aria-checked=true] i{background:var(--p);border-color:var(--p)}
+.sw[aria-checked=true] i::after{inset:3px 3px 3px auto;width:20px;background:#1b1b1b}
+.link{border:0;background:none;color:var(--p);min-height:44px;padding:0;cursor:pointer;font-size:14px}
+.hd{background:#c62828;color:#fff;padding:16px;font-size:18px;font-weight:500}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr);gap:14px;padding:9px 12px;border-bottom:1px solid var(--line);align-items:center}
+.row>i{width:12px;height:12px;border-radius:50%;background:#00bcd4}
+.row.r>i{opacity:.35}
+.row div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row p{margin:0;display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.post{margin:10px 10px 0;border-radius:10px;overflow:hidden;background:var(--card);font-size:14px;line-height:20px;letter-spacing:.25px}
+.post header{display:flex;justify-content:space-between;padding:8px 12px;background:var(--high);font-size:14px;font-weight:500}
+.post header span{font-size:12px;font-weight:400;color:var(--s)}
+.post section{padding:10px 12px}
+.post blockquote{margin:0 0 8px;padding:10px 12px;border-inline-start:4px solid var(--p);border-radius:8px;background:var(--top)}
+.post a{color:var(--p);text-decoration:underline}
+.me{background:var(--me)}.me header{background:#0003}
+.nums{display:grid;gap:10px;margin-top:22px}
+.n{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8.5em;gap:12px;align-items:center;font-size:15px}
+.n .t{height:14px;background:#55565c;border-radius:7px;position:relative}
+.n .t b{display:block;height:100%;border-radius:7px;background:#fff}
+.n .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#ffd180}
+.n.ko b{background:#ff8a80}.n.ko span:last-child{color:#ffb4ab;font-weight:500}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px;align-items:start;max-width:820px}
+.v{border:0;padding:0;text-align:start;background:none;cursor:pointer;display:block;width:100%}
+.v>span{display:block;font-size:16px;font-weight:500;margin-bottom:6px}
+.v>em{display:block;font-style:normal;font-size:14px;line-height:1.4;margin-top:8px;color:#e4e4e8}
+.v .box{background:var(--bg);color:var(--t);border-radius:12px;overflow:hidden;border:3px solid transparent}
+.v[aria-pressed=true] .box{border-color:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:12px}
+th,td{text-align:start;padding:9px 10px 9px 0;border-bottom:1px solid #6b6c73;vertical-align:top}th{font-weight:500}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px}
+.opt p,.opt li{font-size:15px}ul,ol{margin:0;padding-inline-start:20px}li{margin-bottom:8px;max-width:70ch}
+.go{min-height:48px;padding:10px 20px;border:0;border-radius:8px;background:#fff;color:#1b1b1b;font-weight:500;cursor:pointer}
+#out{width:100%;min-height:0;margin-top:12px;font-size:15px;white-space:pre-wrap}
+@media(max-width:600px){.n{grid-template-columns:minmax(0,1fr) auto}.n .t{grid-column:1/-1;grid-row:2}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="band"><div class="in">
+<h1>Fond sombre au choix</h1>
+<p>Bougez le curseur dans le téléphone de gauche : celui de droite suit. Les sujets et messages sont des exemples ; les couleurs autres que le fond sont proches de celles de l'app, pas identiques.</p>
+<div class="bar">
+<div class="grp"><span>Forme du réglage</span><div class="seg" id="opt"></div></div>
+<div class="grp"><span>Accent de l'app</span><div class="seg" id="acc"></div></div>
+<div class="grp"><span>Écran affiché à droite</span><div class="seg" id="view"></div></div>
+</div>
+<div class="phones">
+<figure><figcaption>Réglages › Affichage › Couleurs</figcaption><div class="ph"><div class="scr" id="left">
+<div class="top">Couleurs</div>
+<div class="stick"><div class="pv" id="pv"></div></div>
+<div class="set" id="set"></div>
+</div></div></figure>
+<figure><figcaption id="cap"></figcaption><div class="ph"><div class="scr" id="right"></div></div></figure>
+</div>
+<div class="nums" id="nums"></div>
+<p style="margin-top:14px;font-size:14px">Trait jaune : minimum exigé par les tests de l'app (4,5:1 pour lire, 2,9:1 entre un titre lu et un titre non lu).</p>
+</div></div>
+
+<div class="band deep"><div class="in">
+<h2>RF1 et RF2 ont la même graisse de titre</h2>
+<p>Mesuré sur les deux captures du 01/01 et vérifié dans le code des deux apps : les titres sont en Roboto normal (400) des deux côtés. RF1 paraît plus net parce que le titre y est plus grand, plus blanc, plus serré, et que la ligne du dessous s'efface.</p>
+<table>
+<thead><tr><th></th><th>RF1</th><th>RF2</th></tr></thead>
+<tbody>
+<tr><th>Titre</th><td>15 sp, blanc pur, sans espacement</td><td>14 sp, blanc cassé, lettres espacées de 0,25 sp</td></tr>
+<tr><th>Auteur et date</th><td>13 sp, trait fin (300), gris #9C9CA0</td><td>11 sp, normal (400), presque blanc, lettres espacées de 0,5 sp</td></tr>
+<tr><th>Contraste du titre</th><td>15,9:1</td><td>14,4:1</td></tr>
+<tr><th>Contraste auteur et date</th><td>5,8:1</td><td>10,9:1</td></tr>
+<tr><th>Fond</th><td>#222222, neutre</td><td>#121318, teinté de bleu (accent choisi ou couleurs du système)</td></tr>
+</tbody></table>
+<p>Une seule paire de captures, en JPEG : les tailles viennent du code et collent aux largeurs mesurées.</p>
+<h3 style="margin-top:22px">Quatre versions de la liste, sur le fond réglé plus haut</h3>
+<p>Touchez une version pour l'afficher dans les téléphones. Le troisième sujet est lu.</p>
+<div class="four" id="four"></div>
+</div></div>
+
+<div class="band"><div class="in">
+<h2>Trois formes de réglage possibles</h2>
+<div class="opt">
+<div><h3>A. Trois choix</h3><p>Teinté, Gris RF1, Noir. Le plus simple, et pareil que « Fond clair ». Mais aucun moyen d'obtenir un gris entre les deux.</p></div>
+<div><h3>B. Curseur et raccourcis (conseillé)</h3><p>Un seul geste va du noir au gris RF1. Les raccourcis évitent de chercher, les boutons − et + règlent au cran près, la valeur #RRGGBB s'affiche et se tape. « Teinter avec l'accent » est à part, car clarté et teinte sont deux questions différentes.</p></div>
+<div><h3>C. Couleur libre</h3><p>N'importe quelle couleur sombre, bleu nuit compris. Le plus ouvert, mais des couleurs peuvent se confondre avec celles des messages. Plutôt pour plus tard, avec la roue de couleurs (#1711).</p></div>
+</div>
+</div></div>
+
+<div class="band deep"><div class="in">
+<h2>Ce que le curseur oblige à revoir</h2>
+<ul>
+<li><b>Sujets lus.</b> Avec les opacités actuelles, un titre lu passe sous le minimum à partir de #222222, et se distingue trop peu d'un non-lu dès #1A1A1A. Il faut soit arrêter le curseur avant, soit faire suivre les opacités. Conseil : les faire suivre.</li>
+<li><b>« Votre message » et « Citation de vous ».</b> Ces fonds n'ont que deux valeurs, noir ou sombre. À #222222, celui de « Votre message » a la même clarté que le fond : il ne se voit plus que par son bleu. Ils doivent suivre le niveau, ce qui règle aussi #1878.</li>
+<li><b>Noir à un cran près.</b> L'app reconnaît aujourd'hui le thème AMOLED au noir exact. À #010101, spoilers, modération et messages à vous changeraient d'un coup.</li>
+</ul>
+</div></div>
+
+<div class="band red"><div class="in">
+<h2>À trancher</h2>
+<ol>
+<li>Forme du réglage : A, B ou C ?</li>
+<li>Limite haute : le gris RF1 (#222222), ou plus clair ?</li>
+<li>Texte de la liste : actuel, titre en 500, proposé, ou comme RF1 ?</li>
+<li>Fond par défaut : garder le teinté actuel (conseillé, personne n'est surpris), ou passer au gris ?</li>
+</ol>
+<p style="margin-top:14px"><button class="go" id="copy">Copier mes choix</button></p>
+<div id="out" role="status"></div>
+</div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),MAX=34;
+const OPT=[['A','A. Trois choix'],['B','B. Curseur'],['C','C. Couleur libre']],ACC=[['rose','Rose'],['bleu','Bleu']],VIEW=[['flags','Drapeaux'],['topic','Sujet']];
+const TXT={cur:['Actuel','14 sp, auteur et date presque aussi clairs que le titre.'],w500:['Titre en 500','Le même, avec un titre un peu plus gras.'],prop:['Proposé','Titre 15 sp blanc, sans espacement ; auteur et date en 12 sp, plus gris.'],rf1:['Comme RF1','Titre 15 sp blanc ; auteur et date en 13 sp, trait fin.']};
+const ROWS=[['[Topic] Choisir sa voiture','tomate · Auto / Moto','01-01-2027 à 17:08',0],['Le topic du bricolage','perceuse · Vie pratique','01-01-2027 à 16:52',0],['Vos recettes du dimanche','marmite · Discussions','31-12-2026 à 11:20',1],['Claviers mécaniques, le guide','touche · Hardware','30-12-2026 à 09:41',1],['Randonnées en montagne','boussole · Loisirs','29-12-2026 à 21:03',0]];
+let st={g:19,tint:true,opt:'B',acc:'rose',view:'flags',txt:'prop',free:'#0D1420'},msg='';
+try{Object.assign(st,JSON.parse(localStorage.fondSombre||'{}'))}catch{}
+// --- couleurs
+const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+const Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+const cr=(a,b)=>{a=Y(a);b=Y(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+const Ls=c=>{const y=Y(c);return y>.008856?116*Math.cbrt(y)-16:903.3*y};
+const gray=L=>{const y=L>8?((L+16)/116)**3:L/903.3;return 255*(y<=.0031308?12.92*y:1.055*y**(1/2.4)-.055)};
+const mix=(f,b,a)=>f.map((v,i)=>v*a+b[i]*(1-a));
+const TINT={rose:[7,-2,-2],bleu:[-1,0,5]},PRI={rose:'#FFB3B1',bleu:'#A9C7FF'};
+// clarté du fond, puis cartes et citations un peu plus claires (échelle proposée)
+function scheme(s){
+  const free=s.opt==='C',base=free?rgb(s.free):[s.g,s.g,s.g],L=Ls(base),k=Math.min(L/6,1);
+  const at=o=>{const v=gray(L+o);if(free){const d=v-gray(L);return base.map(c=>c+d)}return s.tint&&s.opt!=='C'?TINT[s.acc].map(t=>v+t*k):[v,v,v]};
+  const tinted=s.tint&&!free,W=tinted?(s.acc==='rose'?'#F0DEDC':'#E2E2EA'):'#E2E2E2',S=tinted?(s.acc==='rose'?'#D7C1BF':'#C3C6CF'):'#C6C6C6';
+  return{bg:at(0),card:at(2.6+3.4*k),high:at(4.6+6.4*k),top:at(7.8+8.2*k),t:rgb(W),s:rgb(S),p:rgb(PRI[s.acc]),me:rgb(L<.01?'#0A1526':'#16233A'),line:at(22)};
+}
+function solve(f,b,target){for(let a=.3;a<1;a+=.01)if(cr(mix(f,b,a),b)>=target)return mix(f,b,a);return f}
+function text(k,c){
+  const w=[255,255,255],b=c.bg;
+  if(k==='rf1')return{t:w,s:rgb('#9C9CA0'),rt:rgb('#706F6F'),rs:rgb('#706F6F'),ts:'400 15px/20px',ms:'300 13px/18px',tl:0,ml:0};
+  if(k==='prop'){const s=rgb('#A6A6AB');return{t:w,s,rt:solve(w,b,4.75),rs:solve(s,b,4.6),ts:'400 15px/20px',ms:'400 12px/16px',tl:0,ml:.1}}
+  return{t:c.t,s:c.s,rt:mix(c.t,b,.53),rs:mix(c.s,b,.62),ts:(k==='w500'?500:400)+' 14px/20px',ms:'400 11px/16px',tl:.25,ml:.5};
+}
+const row=(r,x)=>`<div class="row${r[3]?' r':''}"><i></i><div><div style="font:${r[3]&&x.ts[0]==='5'?x.ts.replace('500','400'):x.ts} Roboto,sans-serif;letter-spacing:${x.tl}px;color:${hex(r[3]?x.rt:x.t)}">${r[0]}</div><p style="font:${x.ms} Roboto,sans-serif;letter-spacing:${x.ml}px;color:${hex(r[3]?x.rs:x.s)}"><span>${r[1]}</span><span>${r[2]}</span></p></div></div>`;
+const seg=(id,list,key)=>{$(id).innerHTML=list.map(([k,l])=>`<button data-k="${k}" aria-pressed="${st[key]===k}">${l}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){st[key]=b.dataset.k;msg='';all()}}};
+const pre=(l,on,c,id)=>`<button data-p="${id}" aria-pressed="${on}"><i style="background:${c}"></i>${l}</button>`;
+function settings(){
+  const head='<h4>Fond sombre (actif actuellement)</h4>';let h;
+  if(st.opt==='A')h=head+'<small>Le fond clair a son propre réglage.</small><div class="ch">'+pre('Teinté',st.tint&&st.g===19,hex(scheme({...st,g:19,tint:true}).bg),'19t')+pre('Gris RF1',!st.tint&&st.g===34,'#222222','34n')+pre('Noir',st.g===0,'#000000','0n')+'</div>';
+  else if(st.opt==='B')h=head+'<small>Du noir pur au gris de Redface 1.</small><div class="ch">'+pre('Noir',st.g===0,'#000000','0')+pre('Gris foncé',st.g===18,'#121212','18')+pre('Gris RF1',st.g===34,'#222222','34')+`</div>
+<div class="sl"><button id="minus" aria-label="Plus noir">−</button><input type="range" id="lev" min="0" max="${MAX}" step="1" value="${st.g}" aria-label="Clarté du fond sombre"><button id="plus" aria-label="Plus gris">+</button></div><div class="ends"><span>Noir</span><span>Gris</span></div>
+<div class="val"><b></b><label for="hx">Valeur</label><input id="hx" autocomplete="off" spellcheck="false" maxlength="7"></div><div class="msg" id="msg" role="status"></div>
+<button class="sw" role="switch" id="tint" aria-checked="${st.tint}"><span>Teinter avec l'accent<small>Le fond garde une légère nuance de la couleur choisie. Sans effet sur le noir.</small></span><i></i></button>
+<button class="link" id="reset">Revenir au fond d'origine</button>`;
+  else h=head+'<small>Une couleur sombre au format #RRGGBB.</small><div class="ch">'+[['Bleu nuit','#0D1420'],['Sapin','#0E1A14'],['Café','#1C1512']].map(([l,c])=>pre(l,st.free===c,c,c)).join('')+`</div><div class="val"><b></b><label for="hx">Valeur</label><input id="hx" autocomplete="off" spellcheck="false" maxlength="7"></div><div class="msg" id="msg" role="status"></div>`;
+  $('set').innerHTML=h;
+  const on=(i,f)=>$(i)&&($(i).onclick=f);
+  $('set').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;msg='';if(p[0]==='#')st.free=p;else{st.g=parseInt(p);if(p.endsWith('t'))st.tint=true;if(p.endsWith('n'))st.tint=false}all(b.dataset.p)});
+  const step=d=>{st.g=Math.max(0,Math.min(MAX,st.g+d));msg='';live()};
+  on('minus',()=>step(-1));on('plus',()=>step(1));on('tint',()=>{st.tint=!st.tint;live()});on('reset',()=>{st.g=19;st.tint=true;msg='';live()});
+  if($('lev'))$('lev').oninput=e=>{st.g=+e.target.value;msg='';live()};
+  if($('hx'))$('hx').onchange=e=>{
+    const m=/^#?([0-9a-f]{6})$/i.exec(e.target.value.trim());
+    if(!m)msg='Tapez 6 caractères, par exemple #181818.';
+    else{const c=rgb('#'+m[1]),v=gray(Ls(c));
+      if(st.opt==='C'){if(Ls(c)>13.3)msg='Trop clair pour un fond sombre : la limite est la clarté de #222222.';else{st.free='#'+m[1].toUpperCase();msg=''}}
+      else{st.g=Math.min(MAX,Math.round(v));msg=v>MAX+.5?'Ramené au plus clair possible, #222222.':Math.max(...c)-Math.min(...c)>8?'Seule la clarté est gardée, pas la couleur.':''}}
+    live()};
+}
+const fr=n=>n.toFixed(2).replace('.',',');
+function live(){
+  const c=scheme(st),x=text(st.txt,c),r=document.documentElement.style;
+  for(const k of['bg','card','high','top','t','s','p','me','line'])r.setProperty('--'+k,hex(c[k]));
+  $('pv').innerHTML=row(ROWS[0],x)+row(ROWS[2],x)+`<div class="post" style="margin:8px"><section>Un message, sur sa carte. <a>Un lien</a></section></div>`;
+  $('cap').textContent=st.view==='flags'?'Drapeaux':'Sujet';
+  $('right').innerHTML=st.view==='flags'?'<div class="hd">Mes sujets</div>'+ROWS.map(q=>row(q,x)).join(''):'<div class="hd">[Topic] Choisir sa voiture</div><div class="post"><header>tomate<span>01-01-2027 à 16:40</span></header><section><blockquote>Essence ou électrique pour 12 000 km par an ?</blockquote>Électrique si tu peux charger chez toi. Le comparatif est <a>par ici</a>.</section></div><div class="post me"><header>vous<span>01-01-2027 à 16:52</span></header><section>Votre message. Son fond doit se voir sans gêner la lecture.</section></div><div class="post"><header>boussole<span>01-01-2027 à 17:08</span></header><section>Pense aussi au prix de l\'assurance.</section></div>';
+  const N=[['Titre non lu',cr(x.t,c.bg),4.5],['Auteur et date',cr(x.s,c.bg),4.5],['Titre lu',cr(x.rt,c.bg),4.5],['Écart entre lu et non lu',cr(x.t,x.rt),2.9],['Texte dans une citation',cr(c.t,c.top),4.5]];
+  $('nums').innerHTML=N.map(([l,v,m])=>{const ok=Math.round(v*100)/100>=m;return`<div class="n${ok?'':' ko'}"><span>${l}</span><div class="t"><b style="width:${Math.min(100,v/21*100)}%"></b><u style="left:${m/21*100}%"></u></div><span>${fr(v)}:1${ok?'':', trop bas'}</span></div>`}).join('');
+  $('four').innerHTML=Object.entries(TXT).map(([k,[l,d]])=>{const y=text(k,c);return`<button class="v" data-k="${k}" aria-pressed="${st.txt===k}"><span>${l}</span><div class="box">${ROWS.slice(0,3).map(q=>row(q,y)).join('')}</div><em>${d}</em></button>`}).join('');
+  if($('lev')){$('lev').value=st.g;$('lev').setAttribute('aria-valuetext',hex(c.bg));$('tint').setAttribute('aria-checked',st.tint);
+    for(const b of $('set').querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',+b.dataset.p===st.g)}
+  if($('hx'))$('hx').value=hex(c.bg);if($('msg'))$('msg').textContent=msg;
+  try{localStorage.fondSombre=JSON.stringify(st)}catch{}
+}
+function all(focus){seg('opt',OPT,'opt');seg('acc',ACC,'acc');seg('view',VIEW,'view');settings();live();if(focus)$('set').querySelector(`[data-p="${focus}"]`)?.focus()}
+$('four').onclick=e=>{const b=e.target.closest('.v');if(b){st.txt=b.dataset.k;live();$('four').querySelector(`[data-k="${st.txt}"]`).focus({preventScroll:true})}};
+$('copy').onclick=async()=>{const c=scheme(st),s=`Fond sombre : réglage ${st.opt}, fond ${hex(c.bg)}${st.opt==='C'?'':st.tint?', teinté':', neutre'}. Texte de la liste : ${TXT[st.txt][0]}.`;
+  try{await navigator.clipboard.writeText(s);$('out').textContent='Copié : '+s}catch{$('out').textContent='À copier à la main : '+s}};
+const h=window.claude?.hot;h?.snapshot?.(()=>st);
+const go=d=>{if(d&&d.opt)Object.assign(st,d);all()};
+h?.ready?h.ready(go):go(h?.data);
+}
+</script>
+</body>
+</html>
