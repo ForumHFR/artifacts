@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Citations dans les Drapeaux</title>
+<meta name="claude:search" content="Maquette interactive d'une liste de sujets suivis, dans une application Android de forum, qui signale les nouveaux messages citant l'utilisateur. Trois affichages au choix, arrivée des résultats rejouée en direct, feuille des messages qui citent, thème clair ou sombre, et mesures du coût réseau.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a1d);--ink:light-dark(#122024,#e8f1f2);--soft:light-dark(#42555a,#a9bdc1);--line:light-dark(#b9c8cb,#3a5157);--zone:light-dark(#e2f2f4,#14282c);--hot:light-dark(#b3261e,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.6vw,52px);padding-inline:max(4vw,16px)}
+.in{max-width:1120px;margin-inline:auto}
+.head{background:#00606b;color:#fff}
+.zone{background:var(--zone)}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 12px;font-weight:700}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0 0 14px;font-weight:700}
+h3{font-size:17px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ff9f0a;outline-offset:2px}
+.duo{display:grid;grid-template-columns:360px minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:800px){.duo{grid-template-columns:minmax(0,1fr);gap:16px}.ctl{display:contents}.ctl>*{order:3;margin:0!important}.ctl>.first,.ctl>.go{order:1}.phw{order:2}.go{justify-self:start}.note{min-height:0}}
+.phw{display:grid;justify-items:center}
+.grp{margin-bottom:20px}.grp>span{display:block;font-weight:600;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.go{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:transparent;border-radius:22px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#00606b;border-color:#00606b;color:#fff;font-weight:500}
+.go{background:#ff9f0a;border-color:#ff9f0a;color:#1c1200;font-weight:600}
+.note{min-height:76px;margin:0 0 20px}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.live div{border-top:3px solid #00808e;padding-top:8px;font-size:14px;line-height:1.35;color:var(--soft)}
+.live b{display:block;font-size:24px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+/* phone: 1 dp = 1 px, 360 dp wide */
+.ph{--b:#f0f0f0;--t:#1b1b1b;--m:#444746;--f:#767676;--l:#c7c7c7;--c:#8c4a45;--top:#fafafa;--lo:#d9e5f2;--lt:#12202e;--q:#8c4a45;--qt:#fff;--sh:#fff;
+width:min(100%,360px);height:700px;border-radius:28px;overflow:hidden;position:relative;background:var(--b);color:var(--t);display:flex;flex-direction:column;box-shadow:0 0 0 7px light-dark(#101314,#33454a)}
+.ph.d{--b:#1a1112;--t:#f1dedd;--m:#d8c2c0;--f:#8d7b7a;--l:#534342;--c:#ffb3ad;--top:#322828;--lo:#414c57;--lt:#dce7f4;--q:#ffb3ad;--qt:#561e1b;--sh:#271d1e}
+.tb{display:flex;justify-content:space-between;padding:12px 12px 6px}
+.tb div{height:44px;border-radius:22px;background:var(--top);display:flex;align-items:center;gap:14px;padding:0 16px 0 8px;font-size:14px;font-weight:500}
+.tb svg{display:block}
+.ls{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.cat{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;font-size:12px;font-weight:500;letter-spacing:.9px;border-bottom:1px solid var(--l)}
+.cat i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.r{display:flex;gap:12px;padding:10px 12px;border-bottom:1px solid var(--l);position:relative}
+.r>i{flex:none;width:4px;border-radius:2px;background:#00a5b5}
+.r.lu{color:var(--f)}.r.lu>i{opacity:.35}
+.b{flex:1;display:grid;gap:2px}
+.hit{position:absolute;inset:0;border:0;background:none;cursor:pointer;width:100%}
+.tl{display:flex;gap:12px;align-items:center}
+.tl>span{flex:1;font-size:14px;line-height:20px;letter-spacing:.25px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p{flex:none;border-radius:7px;padding:1px 7px;font-size:11px;line-height:16px;letter-spacing:.5px;font-weight:600;background:var(--lo);color:var(--lt)}
+.me{display:flex;gap:8px;font-size:11px;line-height:16px;letter-spacing:.5px;color:var(--m)}
+.lu .me{color:var(--f)}
+.me span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me time{flex:none}
+.pq{position:relative;z-index:1;flex:none;border:0;background:none;padding:0;margin:-14px -6px;height:48px;min-width:48px;display:grid;place-items:center;cursor:pointer}
+.pq span{display:flex;align-items:center;gap:4px;border-radius:7px;padding:1px 7px;font-size:11px;line-height:16px;font-weight:600;background:var(--q);color:var(--qt)}
+.pair{display:flex;align-items:center;gap:6px}
+.ql{position:relative;z-index:1;border:0;background:none;padding:0;margin:-8px 0 -12px;height:36px;flex:1;text-align:start;cursor:pointer;color:var(--c);font-size:11px;font-weight:600;letter-spacing:.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.qx{position:relative;z-index:1;border:0;background:var(--top);border-radius:8px;margin-top:4px;padding:7px 10px;text-align:start;cursor:pointer;font-size:12px;line-height:17px;min-height:48px;display:block;width:100%}
+.qx span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qx b{color:var(--c);font-weight:600}
+.new{animation:in .25s ease-out}@keyframes in{from{opacity:0}}
+.scrim{position:absolute;inset:0;background:#0008;border:0;width:100%;z-index:2}
+.sheet{position:absolute;inset:auto 0 0;z-index:3;background:var(--sh);border-radius:28px 28px 0 0;padding:10px 0 16px;max-height:86%;overflow-y:auto}
+.sheet::before{content:"";display:block;width:32px;height:4px;border-radius:2px;background:var(--f);margin:0 auto 14px}
+.sheet h4{font-size:16px;line-height:22px;font-weight:500;margin:0 20px 2px}
+.sheet>small{display:block;margin:0 20px 8px;font-size:12px;color:var(--m)}
+.it{padding:12px 20px;border-top:1px solid var(--l)}
+.it div{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.it time{font-size:12px;font-weight:500;color:var(--m)}
+.it p{font-size:14px;line-height:20px;margin:4px 0 0;color:var(--m)}
+.it button{border:0;background:none;color:var(--c);font-size:14px;font-weight:500;min-height:48px;padding:0;cursor:pointer}
+.main{display:block;width:calc(100% - 40px);margin:10px 20px 0;min-height:48px;border:0;border-radius:24px;background:var(--q);color:var(--qt);font-size:14px;font-weight:500;cursor:pointer}
+.toast{position:absolute;z-index:4;left:12px;right:12px;bottom:14px;background:#2f3033;color:#f3f0f4;border-radius:8px;padding:12px 16px;font-size:14px;line-height:20px}
+[hidden]{display:none!important}
+.bars{display:grid;gap:18px;margin:6px 0 20px}
+.bars h3{margin-bottom:8px}
+.bar{display:grid;grid-template-columns:118px minmax(0,1fr) 74px;gap:12px;align-items:center;font-size:15px;margin-bottom:6px}
+.bar i{display:block;height:22px;border-radius:3px;background:#00808e}.bar.alt i{background:var(--line)}
+.bar b{text-align:end;font-variant-numeric:tabular-nums}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 48px}
+.three p{font-size:16px}
+ol{margin:0;padding-inline-start:24px;columns:2 420px;column-gap:64px}li{margin-bottom:14px;break-inside:avoid}li::marker{font-weight:700;color:var(--hot)}
+small.src{display:block;margin-top:14px;font-size:14px;color:var(--soft);max-width:76ch}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<header class="band head"><div class="in">
+<h1>« On vous cite » dans les Drapeaux</h1>
+<p>Étude pour #334 (Real New Answer), sans la nouvelle API. L'app lit les non-lus en mode print, sans compte, une requête par sujet en général, et signale les messages qui vous citent. Rien n'est codé.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="in duo">
+<div class="phw"><div class="ph" id="ph" aria-label="Maquette de la page Drapeaux">
+<div class="tb"><div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#00a5b5" stroke-width="2"><circle cx="14" cy="14" r="12.5"/><path d="M10 21V8h8l-1.5 3.5L18 15h-8"/></svg>Cyan</div><div style="padding:0 16px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5 18 18"/></svg></div></div>
+<div class="ls" id="ls"></div>
+<div id="ov"></div>
+</div></div>
+
+<div class="ctl">
+<div class="grp first"><span id="g1">Affichage</span><div class="seg" id="mode" role="group" aria-labelledby="g1"></div></div>
+<p class="note" id="note"></p>
+<div class="grp"><span id="g2">Thème de l'app</span><div class="seg" id="th" role="group" aria-labelledby="g2"></div></div>
+<button class="go" id="go" type="button">Rejouer l'arrivée des citations</button>
+<div class="live"><div><b id="t">0,0 s</b>après l'affichage de la liste</div><div><b id="n">0 / 8</b>sujets vérifiés</div><div><b id="h">+0 dp</b>de hauteur ajoutée à la liste</div></div>
+<p style="margin-top:22px">Touchez une ligne : elle s'ouvre où vous en étiez, comme aujourd'hui. Touchez la citation : les messages s'affichent dans une feuille.</p>
+<small class="src">Sujets et pseudos inventés. Les temps d'arrivée enchaînent, deux à la fois, les durées de vraies lectures en mode print du 02/01/2027, sur une connexion fixe.</small>
+</div>
+</div></section>
+
+<section class="band zone"><div class="in">
+<h2>Une feuille plutôt qu'un saut vers le message</h2>
+<div class="three">
+<p>Ouvrir le message avec votre compte avance le drapeau. Si on vous cite 3 pages plus loin, les 3 pages entre les deux passent pour lues.</p>
+<p>La feuille montre le texte déjà lu sans compte. Elle ne coûte aucune requête et le drapeau ne bouge pas.</p>
+<p>Le signal disparaît tout seul quand la lecture dépasse la citation, dans l'app ou sur le site.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Le mode print partout : une requête au lieu de trois, sept fois plus de données</h2>
+<div class="three" id="bars"></div>
+<small class="src">Nouvelle plateforme, sans compte, deux lectures à la fois. Une page normale demande trois requêtes à cause de deux redirections. Dans deux essais sur six, des pages normales sont restées bloquées plus de dix secondes, sans cause connue ; jamais en print.</small>
+</div></section>
+
+<section class="band zone"><div class="in">
+<h2>Comment ça marcherait</h2>
+<ol>
+<li><b>La liste d'abord.</b> Les Drapeaux s'affichent comme aujourd'hui. Les citations arrivent ensuite, sans bloquer ni retarder l'actualisation.</li>
+<li><b>Seulement les sujets cyan avec des non-lus</b>, les plus récents d'abord, 10 par actualisation. Les suivants attendent la prochaine.</li>
+<li><b>La page print où la lecture s'est arrêtée</b>, soit 1 000 messages au plus. Une deuxième requête si les non-lus débordent sur la page suivante, jamais une troisième.</li>
+<li><b>Rien à refaire si rien n'a bougé.</b> Un sujet n'est relu que s'il a de nouveaux messages. Les citations trouvées restent affichées à la réouverture de l'app.</li>
+<li><b>Même règle que dans les messages.</b> Seules les citations directes comptent. Vos propres messages et votre liste noire sont exclus.</li>
+<li><b>En cas d'échec, rien ne s'affiche.</b> La feuille d'actions du sujet indique « citations non vérifiées ».</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Ce qui n'est pas encore prouvé</h2>
+<div class="three">
+<div><h3>L'adresse publique</h3><p>Les mesures viennent de la nouvelle plateforme. Il faut ouvrir une page print depuis un téléphone, par l'adresse habituelle du forum.</p></div>
+<div><h3>Le temps sur téléphone</h3><p>Chercher les citations dans 980 messages prend 27 ms sur un portable. Ce n'est pas mesuré sur un téléphone.</p></div>
+<div><h3>Le nombre de sujets</h3><p>La limite de 10 est une proposition. Le nombre de sujets cyan non lus d'un vrai compte n'est pas connu.</p></div>
+</div>
+</div></section>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i);
+const Q='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 6h6v7q0 5-5 6M4 6v6h6M14 6h6v7q0 5-5 6M14 6v6h6"/></svg>';
+// at = measured print durations (retry.py), chained two at a time, most recent topic first
+const L=[
+['HARDWARE'],
+{t:'[Topic unique] Cartes graphiques de milieu de gamme',a:'Pixelou · Carte graphique',d:'02-01-2027 à 12:31',p:3,pg:412,at:.89,c:[['Nordine_B','02/01 11:52','Tu confirmes que la tienne reste sous 65 degrés avec le profil silencieux ? J\'hésite à changer le ventilateur.'],['Calanque','02/01 12:20','Pareil que toi, le pilote de décembre a réglé les coupures chez moi.']]},
+{t:'Quel boîtier pour un PC silencieux ?',a:'Mistral84 · Boîtier',d:'02-01-2027 à 12:04',p:0,pg:58,at:1.82},
+['DISCUSSIONS'],
+{t:'Le topic du pain maison',a:'Farine_T65 · Cuisine',d:'02-01-2027 à 12:28',p:1,pg:207,at:1.67,c:[['Farine_T65','02/01 12:28','Ta recette au levain marche très bien, mais j\'ai dû baisser le four de 20 degrés.']]},
+{t:'Vos plus belles photos de montagne, toutes saisons, avec le lieu et le matériel utilisés',a:'Altitude · Loisirs',d:'02-01-2027 à 11:47',p:12,pg:1630,at:1.98},
+{t:'Apprendre le piano à 40 ans',a:'Croche · Arts',d:'01-01-2027 à 22:10',p:0,pg:33,lu:1},
+['GSM, GPS, PDA'],
+{t:'[TU] Applications Android indispensables',a:'Robotin · Android',d:'02-01-2027 à 10:55',p:0,pg:96,at:3.59},
+{t:'Autonomie : vos astuces',a:'Watt_else · Téléphones',d:'02-01-2027 à 09:40',p:2,pg:74,at:3.33,c:[['Lunaire','01/01 23:18','Merci pour l\'astuce du mode avion la nuit, je gagne presque 10 %.']]},
+{t:'Changer la batterie soi-même',a:'Tournevis · Téléphones',d:'31-12-2026 à 18:22',p:0,pg:12,lu:1},
+['PROGRAMMATION'],
+{t:'[Kotlin] Questions de débutants',a:'Lambda7 · Mobile',d:'02-01-2027 à 08:12',p:0,pg:41,at:5.41},
+{t:'Vos scripts utiles au quotidien',a:'Tuyau · Divers',d:'01-01-2027 à 20:35',p:1,pg:118,at:4.88}];
+const M={
+pill:['Pastille','Conseillée. Un compteur à côté de « +N ». La liste ne bouge pas quand il arrive, et le reste de la ligne est intact. Le titre perd un peu de largeur.'],
+line:['Ligne d\'infos','« Cité par… » remplace l\'auteur du dernier message et la sous-catégorie. La liste ne bouge pas et on sait qui cite, mais deux informations disparaissent et la zone à toucher est basse (36 dp au lieu de 48).'],
+more:['Extrait','Le début du message sous le titre. C\'est le plus parlant, mais les lignes grandissent à l\'arrivée : la liste glisse sous le doigt.']};
+const S=L.filter(x=>x.t&&x.at),last=5.41;let mode='pill',dark=matchMedia('(prefers-color-scheme:dark)').matches,now=last,raf=0;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const who=c=>c.length>1?c[0][0]+' et '+(c.length-1)+' autre':c[0][0];
+const lab=(x)=>x.c.length+(x.c.length>1?' messages vous citent':' message vous cite');
+const row=(x,i,T,fresh)=>{
+ if(Array.isArray(x))return `<div class="cat"><i></i>${x[0]}</div>`;
+ const q=x.c&&x.at<=T,n=fresh===i?' new':'',pn=x.p?`<span class="p" aria-label="${x.p} pages à lire">+${x.p}</span>`:'';
+ const pq=q&&mode==='pill'?`<button class="pq${n}" data-q="${i}" aria-label="${lab(x)}"><span>${Q}${x.c.length}</span></button>`:'';
+ const me=q&&mode==='line'?`<button class="ql${n}" data-q="${i}">${Q}Cité par ${esc(who(x.c))}</button>`:`<span>${esc(x.a)}</span>`;
+ const qx=q&&mode==='more'?`<button class="qx${n}" data-q="${i}"><span><b>${esc(x.c[0][0])}${x.c.length>1?' (+'+(x.c.length-1)+')':''}</b> ${esc(x.c[0][2])}</span></button>`:'';
+ return `<div class="r${x.lu?' lu':''}"><button class="hit" data-r="${i}" aria-label="Ouvrir ${esc(x.t)}"></button><i></i><div class="b"><div class="tl"><span>${esc(x.t)}</span>${pq||pn?`<div class="pair">${pq}${pn}</div>`:''}</div><div class="me">${me}<time>${x.d}</time></div>${qx}</div></div>`};
+const ls=$('ls'),H=()=>[...ls.children].reduce((s,e)=>s+e.getBoundingClientRect().height,0);
+const f1=v=>v.toFixed(1).replace('.',',');
+let base=0,seen=-1;
+const draw=(T,fresh)=>{const y=ls.scrollTop;ls.innerHTML=L.map((x,i)=>row(x,i,T,fresh)).join('');ls.scrollTop=y;
+ $('n').textContent=S.filter(x=>x.at<=T).length+' / '+S.length;$('h').textContent='+'+Math.round(H()-base)+' dp'};
+const ui=()=>{
+ $('mode').innerHTML=Object.entries(M).map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${v[0]}</button>`).join('');
+ $('th').innerHTML=[['Clair',false],['Sombre',true]].map(([k,v])=>`<button type="button" data-d="${+v}" aria-pressed="${v===dark}">${k}</button>`).join('');
+ $('note').textContent=M[mode][1];$('ph').classList.toggle('d',dark);
+ draw(-1);base=H();draw(now);$('t').textContent=f1(now)+' s'};
+const close=()=>{$('ov').innerHTML=''};
+let tt=0;const toast=s=>{close();$('ov').innerHTML=`<div class="toast" role="status">${s}</div>`;clearTimeout(tt);tt=setTimeout(close,4200)};
+const sheet=i=>{clearTimeout(tt);const x=L[i];$('ov').innerHTML=`<button class="scrim" data-x aria-label="Fermer"></button><div class="sheet" role="dialog" aria-label="Messages qui vous citent"><h4>${esc(x.t)}</h4><small>${lab(x)} depuis votre dernière lecture</small>${x.c.map((c,k)=>`<div class="it"><div><span>${esc(c[0])}</span><time>${c[1]}</time></div><p>${esc(c[2])}</p><button data-go="${i}" data-k="${k}">Aller à ce message</button></div>`).join('')}<button class="main" data-r="${i}">Lire depuis mon drapeau</button></div>`;$('ov').querySelector('.main').focus({preventScroll:true})};
+$('ph').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.q)sheet(+d.q);else if(d.go){const x=L[+d.go];toast(`Page ${x.pg+(x.p||0)}. Le drapeau avance : ${x.p?'les pages sautées passent':'les messages d\'avant passent'} pour lu${x.p?'e':''}s.`)}
+ else if(d.r)toast(`Page ${L[+d.r].pg}, là où vous en étiez.`);else close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;close();ui();$('mode').querySelector(`[data-m=${mode}]`).focus()}});
+$('th').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){dark=b.dataset.d==='1';ui();$('th').querySelector(`[data-d="${+dark}"]`).focus()}});
+$('go').addEventListener('click',()=>{cancelAnimationFrame(raf);close();ls.scrollTop=0;const t0=performance.now();seen=-1;now=0;draw(0);
+ const step=()=>{now=Math.min((performance.now()-t0)/1000,last);$('t').textContent=f1(now)+' s';
+  const k=S.filter(x=>x.at<=now).length;if(k!==seen){const z=S.filter(x=>x.at<=now).sort((a,b)=>b.at-a.at)[0];draw(now,z?L.indexOf(z):-1);seen=k}
+  if(now<last)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)});
+$('bars').innerHTML=[['Requêtes pour 10 sujets',[['Print',10,'10'],['Page normale',30,'30']]],['Données reçues',[['Print',954,'954 Ko'],['Page normale',128,'128 Ko']]],['Durée totale',[['Print',7.1,'7,1 s'],['Page normale',3.5,'3,5 s']]]].map(([h,r])=>{const m=Math.max(...r.map(x=>x[1]));return `<div><h3>${h}</h3>${r.map((x,i)=>`<div class="bar${i?' alt':''}"><span>${x[0]}</span><i style="width:${x[1]/m*100}%"></i><b>${x[2]}</b></div>`).join('')}</div>`}).join('');
+ui();document.fonts?.ready.then(ui);
+}</script>
+</body>
+</html>
